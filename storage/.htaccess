@@ -1,0 +1,2 @@
+# storage/ nunca deve ser acessível pelo navegador (fica fora das raízes de domínio, e isto é uma segunda proteção)
+Require all denied

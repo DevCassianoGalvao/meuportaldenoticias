@@ -1,0 +1,85 @@
+# 11 — Hospedagem e instalação (cPanel Napoleon)
+
+Passo a passo para o dono. Siga na ordem.
+
+## 1. Banco de dados
+1. cPanel › **Bancos de dados MySQL®**: crie o banco (ex.: `usuario_rede`).
+2. Crie um usuário com uma senha forte.
+3. Adicione o usuário ao banco com **Todos os privilégios**.
+4. Anote o nome do banco, o usuário e a senha.
+
+## 2. Subdomínio do painel
+1. cPanel › **Domínios** › Criar domínio: `painel.SEUDOMINIO.com.br`, com raiz em `/home/USUARIO/rede/painel`.
+2. cPanel › **SSL/TLS Status** › rode o AutoSSL e confirme que o painel abre com `https://`.
+
+> O painel **precisa** de HTTPS público: o Facebook só aceita voltar do login para um endereço HTTPS, e o Instagram baixa os cards por esse endereço.
+
+## 3. Enviar os arquivos
+Escolha um dos dois caminhos.
+- **Pelo Git do cPanel (recomendado):**
+  1. cPanel › **Git™ Version Control** › Criar, clonando `https://github.com/DevCassianoGalvao/meuportaldenoticias.git` para `/home/USUARIO/rede`.
+  2. Se o repositório for privado, adicione a chave SSH do cPanel como *Deploy key* no GitHub.
+  3. Para atualizar depois, use "Pull or Deploy".
+- **Por arquivo:** baixe o `.zip` do repositório, envie pelo Gerenciador de Arquivos para `/home/USUARIO/` e extraia como `rede/`.
+
+## 4. Ajustes do PHP
+cPanel › **Selecionar versão do PHP** (ou MultiPHP INI Editor), para o painel:
+- PHP 8.1 ou superior;
+- extensões: `pdo_mysql`, `curl`, `gd`, `mbstring`, `openssl`, `dom`, `simplexml`, `fileinfo`, `iconv` e `intl`;
+- `upload_max_filesize = 12M`, `post_max_size = 16M`, `memory_limit = 256M` e `max_execution_time = 60`.
+
+## 5. Configuração
+1. Em `/home/USUARIO/rede/`, copie `config.exemplo.php` para `config.php`.
+2. Preencha:
+   - os dados do banco;
+   - `url_base = https://painel.SEUDOMINIO.com.br`;
+   - `chave_app`: uma frase longa e aleatória. **Guarde-a. Se ela mudar, os tokens salvos deixam de abrir.**
+
+## 6. Instalador
+1. Abra `https://painel.SEUDOMINIO.com.br/instalar.php`. Ele confere:
+   - a versão do PHP e as extensões;
+   - a permissão de escrita em `painel/uploads` e `storage`;
+   - a conexão com o banco;
+   - se a URL pública responde por HTTPS.
+2. Crie seu usuário (nome, e-mail e senha).
+3. O instalador cria as tabelas, carrega as editorias e se trava sozinho (arquivo `storage/instalado.lock`).
+
+## 7. Cron
+cPanel › **Cron Jobs**. Troque `USUARIO` pelo seu usuário. O instalador mostra o caminho certo do PHP; normalmente é `/usr/local/bin/php`.
+
+```
+* * * * *     /usr/local/bin/php /home/USUARIO/rede/cron/publicar.php  >/dev/null 2>&1
+*/5 * * * *   /usr/local/bin/php /home/USUARIO/rede/cron/coletar.php   >/dev/null 2>&1
+*/15 * * * *  /usr/local/bin/php /home/USUARIO/rede/cron/metricas.php  >/dev/null 2>&1
+10 7 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/tokens.php    >/dev/null 2>&1
+30 3 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/limpeza.php   >/dev/null 2>&1
+```
+
+## 8. Meta (Instagram e Facebook)
+1. **Gerenciador de Negócios** (business.facebook.com): crie um, se ainda não tiver, e adicione as Páginas dos portais.
+2. **Cada Instagram:** no app, Configurações › Tipo de conta › mude para **Profissional › Empresa** e ligue à Página do portal (Central de Contas).
+3. **App:** em developers.facebook.com › Meus apps › Criar app › tipo **Empresa**.
+   - Adicione **Login do Facebook** e, nas configurações dele, coloque em "URIs de redirecionamento do OAuth válidos": `https://painel.SEUDOMINIO.com.br/index.php?p=meta-retorno`.
+   - Adicione **Instagram** (API com Login do Facebook).
+   - Em Configurações › Básico, preencha o domínio do app (`painel.SEUDOMINIO.com.br`) e a URL da política de privacidade (pode ser a página de privacidade de um dos sites).
+   - Copie o **ID do app** e a **Chave secreta**.
+4. **No painel:** Ajustes › Meta › cole o ID e a chave › **Conectar com Facebook** › marque todas as Páginas › autorize.
+5. Em cada portal › Redes › escolha a Página e o Instagram › Testar conexão.
+
+## 9. Brevo (e-mails de alerta)
+1. Em brevo.com, abra **Remetentes, domínios e IPs** e adicione e verifique `contato@cassianogalvao.com.br`.
+2. De preferência, autentique o domínio `cassianogalvao.com.br`: o Brevo mostra os registros SPF e DKIM, que você cria na Zona DNS do cPanel.
+3. Em **SMTP e API › Chaves de API**, gere uma chave.
+4. No painel, abra Ajustes › E-mail, cole a chave e clique em **Enviar e-mail de teste**.
+
+## 10. IA
+1. Crie a chave no console do provedor escolhido (Anthropic, OpenAI ou Google AI Studio).
+2. No painel, abra Ajustes › IA, cole a chave, escolha o provedor e o modelo, preencha o teto mensal e clique em **Testar conexão**.
+
+## 11. Sites dos portais (quando quiser)
+1. cPanel › Domínios › Criar domínio `portal.com.br`, com raiz em `/home/USUARIO/rede/site`, e rode o AutoSSL.
+2. No painel, abra o portal › Site › ligue, preencha o domínio e revise as páginas institucionais.
+
+## 12. Backup
+- Use o backup do cPanel (Backup / JetBackup, se a Napoleon oferecer).
+- Para ter cópias sob seu controle, agende também um `mysqldump` semanal para `storage/backups/` (comando no instalador) e baixe de vez em quando.

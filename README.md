@@ -1,0 +1,38 @@
+# Meu Portal de Notícias — rede de portais com postagem automática
+
+Sistema próprio para operar uma **rede de portais de notícias** cujo canal principal é o **Instagram e o Facebook**. O site de cada portal é opcional.
+
+Uma notícia entra (coletada de uma fonte, colada por link ou ditada por você), a IA escreve uma versão diferente para cada portal escolhido, o sistema monta o card de cada um com o template e as cores do portal, e você aprova tudo na **Mesa** antes de qualquer coisa ir ao ar. Depois de aprovado, o sistema agenda e publica de forma escalonada no feed e nos Stories do Instagram e na Página do Facebook, deixando um primeiro comentário que convida os seguidores a opinar.
+
+- **Stack:** PHP 8, MySQL, HTML, CSS e JavaScript puros. Sem WordPress, sem framework, sem Composer, sem Node no servidor.
+- **Hospedagem:** cPanel compartilhado (Napoleon), com cron.
+- **IA:** Anthropic, OpenAI ou Gemini, à escolha no painel.
+- **Avisos por e-mail:** Brevo.
+- **Foco inicial:** Nova Friburgo (RJ).
+
+## Documentação
+
+Leia em ordem. A especificação é a fonte da verdade do projeto.
+
+| Arquivo | Conteúdo |
+|---|---|
+| [docs/00-visao-geral.md](docs/00-visao-geral.md) | O que o sistema faz, decisões já tomadas e glossário |
+| [docs/01-arquitetura.md](docs/01-arquitetura.md) | Pastas, componentes, cron, segurança e padrões de código |
+| [docs/02-banco-de-dados.md](docs/02-banco-de-dados.md) | Tabelas, campos e estados (o SQL está em `database/schema.sql`) |
+| [docs/03-fluxo-editorial.md](docs/03-fluxo-editorial.md) | Pauta, seleção de portais, Mesa de aprovação e agendamento escalonado |
+| [docs/04-ia-jornalista.md](docs/04-ia-jornalista.md) | Provedores, prompts do jornalista, saídas em JSON e verificação |
+| [docs/05-cards-e-templates.md](docs/05-cards-e-templates.md) | Os 5 templates em HTML/CSS, tipografias e conversão em JPEG no navegador |
+| [docs/06-meta-instagram-facebook.md](docs/06-meta-instagram-facebook.md) | Conexão das contas, publicação, primeiro comentário, limites e métricas |
+| [docs/07-fontes-e-coleta.md](docs/07-fontes-e-coleta.md) | Fontes RSS e HTML, extração, fotos, deduplicação e editorias |
+| [docs/08-painel-e-design.md](docs/08-painel-e-design.md) | Telas do painel e sistema visual |
+| [docs/09-monitoramento-e-alertas.md](docs/09-monitoramento-e-alertas.md) | Dashboard, métricas, consumo de IA e e-mails pelo Brevo |
+| [docs/10-site-dos-portais.md](docs/10-site-dos-portais.md) | Módulo de site opcional por portal |
+| [docs/11-hospedagem-e-instalacao.md](docs/11-hospedagem-e-instalacao.md) | Como instalar e configurar no cPanel |
+| [docs/12-fases-e-criterios.md](docs/12-fases-e-criterios.md) | Ordem de construção e critérios de pronto de cada fase |
+| [docs/13-pendencias.md](docs/13-pendencias.md) | O que ainda falta decidir ou confirmar |
+
+Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.md](CLAUDE.md).
+
+## Estado atual
+
+Especificação completa, estrutura do banco e núcleo inicial (`app/Db.php`, `app/helpers.php`, `app/bootstrap.php`). A construção segue as fases de `docs/12-fases-e-criterios.md`.

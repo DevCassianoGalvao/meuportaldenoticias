@@ -1,0 +1,336 @@
+<?php
+declare(strict_types=1);
+
+/* ---------- Configuração ---------- */
+
+function config(?string $chave = null, mixed $padrao = null): mixed
+{
+    $c = $GLOBALS['__config'] ?? [];
+    return $chave === null ? $c : ($c[$chave] ?? $padrao);
+}
+
+/** Configurações salvas no banco (tabela configuracoes). */
+function cfg(string $chave, ?string $padrao = null): ?string
+{
+    static $cache = null;
+    if ($cache === null) {
+        $cache = [];
+        try {
+            foreach (Db::all('SELECT chave, valor FROM configuracoes') as $l) {
+                $cache[$l['chave']] = $l['valor'];
+            }
+        } catch (Throwable) {
+            // banco ainda não instalado
+        }
+    }
+    if (!array_key_exists($chave, $cache) || $cache[$chave] === null || $cache[$chave] === '') {
+        return $padrao;
+    }
+    $v = $cache[$chave];
+    return str_starts_with($v, 'enc1:') ? descriptografar($v) : $v;
+}
+
+function cfg_salvar(string $chave, ?string $valor, bool $secreto = false): void
+{
+    $valor = ($secreto && $valor !== null && $valor !== '') ? criptografar($valor) : $valor;
+    $existe = Db::val('SELECT COUNT(*) FROM configuracoes WHERE chave = ?', [$chave]);
+    if ($existe) {
+        Db::update('configuracoes', ['valor' => $valor, 'atualizado_em' => agora()], 'chave = ?', [$chave]);
+    } else {
+        Db::insert('configuracoes', ['chave' => $chave, 'valor' => $valor, 'atualizado_em' => agora()]);
+    }
+}
+
+/* ---------- Saída e URLs ---------- */
+
+function e(mixed $s): string
+{
+    return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function base_path(): string
+{
+    $d = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+    return rtrim($d, '/');
+}
+
+function url(string $caminho = ''): string
+{
+    return base_path() . '/' . ltrim($caminho, '/');
+}
+
+/** URL absoluta e pública (usada pelo Instagram para baixar o card). */
+function url_publica(string $caminho): string
+{
+    return rtrim((string) config('url_base'), '/') . '/' . ltrim($caminho, '/');
+}
+
+function url_upload(?string $rel): ?string
+{
+    return $rel ? url('uploads/' . $rel) : null;
+}
+
+function caminho_upload(string $rel): string
+{
+    return PASTA_UPLOADS . '/' . ltrim($rel, '/');
+}
+
+function redirecionar(string $destino): never
+{
+    header('Location: ' . (str_starts_with($destino, 'http') || str_starts_with($destino, '/') ? $destino : url($destino)));
+    exit;
+}
+
+/* ---------- Respostas JSON (painel/api) ---------- */
+
+function responder_json(array $dados, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function responder_erro(string $mensagem, int $status = 422, array $extra = []): never
+{
+    responder_json(['ok' => false, 'erro' => $mensagem] + $extra, $status);
+}
+
+/* ---------- Mensagens rápidas ---------- */
+
+function flash(string $tipo, string $msg): void
+{
+    $_SESSION['flash'][] = ['tipo' => $tipo, 'msg' => $msg];
+}
+
+function flashes(): array
+{
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+/* ---------- Proteção CSRF ---------- */
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_campo(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_validar(): void
+{
+    $enviado = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF'] ?? '');
+    if (!is_string($enviado) || !hash_equals(csrf_token(), $enviado)) {
+        http_response_code(419);
+        exit('Sessão expirada. Volte, recarregue a página e tente de novo.');
+    }
+}
+
+/* ---------- Entrada ---------- */
+
+function post(string $k, string $padrao = ''): string
+{
+    $v = $_POST[$k] ?? $padrao;
+    return is_string($v) ? trim($v) : $padrao;
+}
+
+function post_int(string $k, int $min, int $max, int $padrao): int
+{
+    $v = filter_var($_POST[$k] ?? null, FILTER_VALIDATE_INT);
+    if ($v === false || $v === null) {
+        return $padrao;
+    }
+    return max($min, min($max, $v));
+}
+
+function post_bool(string $k): int
+{
+    return !empty($_POST[$k]) ? 1 : 0;
+}
+
+function cor_valida(?string $hex, string $padrao): string
+{
+    return is_string($hex) && preg_match('/^#[0-9a-fA-F]{6}$/', $hex) ? strtoupper($hex) : $padrao;
+}
+
+function agora(): string
+{
+    return date('Y-m-d H:i:s');
+}
+
+function slugificar(string $s): string
+{
+    $s = mb_strtolower(trim($s));
+    $t = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
+    $s = $t !== false ? $t : $s;
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s) ?? '';
+    return trim($s, '-') ?: 'portal';
+}
+
+/* ---------- Criptografia de tokens e chaves ---------- */
+
+function chave_cripto(): string
+{
+    return hash('sha256', (string) config('chave_app'), true);
+}
+
+function criptografar(string $texto): string
+{
+    $iv = random_bytes(12);
+    $tag = '';
+    $c = openssl_encrypt($texto, 'aes-256-gcm', chave_cripto(), OPENSSL_RAW_DATA, $iv, $tag);
+    return 'enc1:' . base64_encode($iv . $tag . $c);
+}
+
+function descriptografar(?string $v): ?string
+{
+    if ($v === null || $v === '' || !str_starts_with($v, 'enc1:')) {
+        return $v;
+    }
+    $b = base64_decode(substr($v, 5), true);
+    if ($b === false || strlen($b) < 29) {
+        return null;
+    }
+    $r = openssl_decrypt(substr($b, 28), 'aes-256-gcm', chave_cripto(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16));
+    return $r === false ? null : $r;
+}
+
+/** Mostra só o final de um segredo, para o usuário saber que está salvo. */
+function mascarar(?string $segredo): string
+{
+    if (!$segredo) {
+        return '';
+    }
+    return '•••••• ' . mb_substr($segredo, -4);
+}
+
+/* ---------- Logs ---------- */
+
+function registrar_log(string $nivel, string $contexto, string $mensagem, ?int $portalId = null): void
+{
+    try {
+        Db::insert('logs', [
+            'nivel' => $nivel,
+            'contexto' => mb_substr($contexto, 0, 60),
+            'portal_id' => $portalId,
+            'mensagem' => mb_substr($mensagem, 0, 2000),
+            'criado_em' => agora(),
+        ]);
+    } catch (Throwable $e) {
+        error_log("[$nivel][$contexto] $mensagem");
+    }
+}
+
+/* ---------- Uploads de imagem ---------- */
+
+/**
+ * Valida e salva uma imagem enviada. A imagem é sempre redesenhada pelo GD,
+ * o que descarta qualquer código escondido no arquivo.
+ * Retorna o caminho relativo dentro de /uploads, ou null se nada foi enviado.
+ */
+function salvar_imagem_enviada(string $campo, string $pasta, string $nomeBase, bool $manterTransparencia = true): ?string
+{
+    $f = $_FILES[$campo] ?? null;
+    if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    $img = carregar_imagem_enviada($f);
+    $dir = caminho_upload($pasta);
+    if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+        throw new RuntimeException('Não consegui criar a pasta de uploads. Confira as permissões.');
+    }
+    $nome = $nomeBase . '-' . substr(bin2hex(random_bytes(4)), 0, 8);
+    if ($manterTransparencia) {
+        imagesavealpha($img, true);
+        imagepng($img, "$dir/$nome.png", 6);
+        $ext = 'png';
+    } else {
+        imagejpeg($img, "$dir/$nome.jpg", 90);
+        $ext = 'jpg';
+    }
+    imagedestroy($img);
+    return trim($pasta, '/') . "/$nome.$ext";
+}
+
+/** Abre um arquivo enviado como imagem GD (ou lança erro com mensagem amigável). */
+function carregar_imagem_enviada(array $f): GdImage
+{
+    if (($f['error'] ?? 0) !== UPLOAD_ERR_OK) {
+        throw new RuntimeException('Falha no envio do arquivo (código ' . (int) $f['error'] . ').');
+    }
+    if ($f['size'] > 10 * 1024 * 1024) {
+        throw new RuntimeException('Imagem muito grande. O limite é 10 MB.');
+    }
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        throw new RuntimeException('Envie uma imagem JPG, PNG ou WEBP.');
+    }
+    if ($info[0] * $info[1] > 40_000_000) {
+        throw new RuntimeException('Imagem com resolução grande demais.');
+    }
+    $img = @imagecreatefromstring((string) file_get_contents($f['tmp_name']));
+    if (!$img) {
+        throw new RuntimeException('Não consegui ler essa imagem.');
+    }
+    if (!imageistruecolor($img)) {
+        imagepalettetotruecolor($img);
+    }
+    imagealphablending($img, false);
+    imagesavealpha($img, true);
+    return $img;
+}
+
+function apagar_upload(?string $rel): void
+{
+    if (!$rel || str_contains($rel, '..')) {
+        return;
+    }
+    $p = caminho_upload($rel);
+    if (is_file($p)) {
+        @unlink($p);
+    }
+}
+
+/** Apaga uma pasta inteira, mas só se ela estiver dentro de /uploads. */
+function apagar_pasta_upload(string $pastaRel): void
+{
+    $alvo = realpath(caminho_upload($pastaRel));
+    $base = realpath(PASTA_UPLOADS);
+    if (!$alvo || !$base || !str_starts_with($alvo, $base . DIRECTORY_SEPARATOR) || $alvo === $base) {
+        return;
+    }
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($alvo, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($it as $item) {
+        $item->isDir() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+    }
+    @rmdir($alvo);
+}
+
+function copiar_pasta_upload(string $origemRel, string $destinoRel): void
+{
+    $o = caminho_upload($origemRel);
+    $d = caminho_upload($destinoRel);
+    if (!is_dir($o)) {
+        return;
+    }
+    if (!is_dir($d)) {
+        mkdir($d, 0755, true);
+    }
+    foreach (scandir($o) ?: [] as $arq) {
+        if ($arq !== '.' && $arq !== '..' && is_file("$o/$arq")) {
+            copy("$o/$arq", "$d/$arq");
+        }
+    }
+}
