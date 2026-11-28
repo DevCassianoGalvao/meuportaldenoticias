@@ -6,6 +6,9 @@
  * Estrutura: .card > .card__midia, .card__logo, .card__bloco (.card__editoria + .card__caixa-titulo), .card__rodape
  */
 
+/* o card não depende do CSS da página onde é montado */
+.card, .card *, .card *::before, .card *::after { box-sizing: border-box; }
+
 .card {
     position: relative;
     display: grid;

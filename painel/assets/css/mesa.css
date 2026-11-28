@@ -22,13 +22,14 @@
     display: flex;
     gap: 0;
     overflow-x: auto;
-    padding: var(--e3) var(--e3) 0;
+    padding: var(--e3) var(--e2) 0;
     border-bottom: 1px solid var(--filete);
 }
 
 .fila__aba {
     flex: none;
-    padding: var(--e2) 10px;
+    padding: var(--e2) 8px;
+    font-size: 0.92rem;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
     color: var(--grafite-claro);
@@ -672,3 +673,5 @@ body.com-gaveta {
         grid-template-columns: 1fr;
     }
 }
+
+.mesa > .painel { margin-top: 0; }
