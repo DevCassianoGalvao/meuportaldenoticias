@@ -1,0 +1,17 @@
+# Pasta da rede. Quando ela é a raiz do domínio do painel (como na Napoleon, com o repositório clonado
+# direto na pasta do domínio), todo endereço vai para painel/: /index.php abre painel/index.php,
+# /assets/... abre painel/assets/... e assim por diante. Nada fora de painel/ (config.php, app/, cron/,
+# storage/, docs/, .git/) pode ser aberto: /config.php vira painel/config.php, que não existe.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^painel/ - [L]
+    RewriteRule ^(.*)$ painel/$1 [L]
+</IfModule>
+
+# Sem mod_rewrite, a pasta fica fechada
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

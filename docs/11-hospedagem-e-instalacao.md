@@ -8,19 +8,19 @@ Passo a passo para o dono. Siga na ordem.
 3. Adicione o usuário ao banco com **Todos os privilégios**.
 4. Anote o nome do banco, o usuário e a senha.
 
-## 2. Subdomínio do painel
-1. cPanel › **Domínios** › Criar domínio: `painel.SEUDOMINIO.com.br`, com raiz em `/home/USUARIO/rede/painel`.
-2. cPanel › **SSL/TLS Status** › rode o AutoSSL e confirme que o painel abre com `https://`.
+## 2. Domínio do painel
+1. cPanel › **Domínios** › Criar domínio: `meuportaldenoticias.online`. A raiz pode ficar na pasta que o cPanel sugere (`/home/USUARIO/meuportaldenoticias.online`).
+2. Instale o certificado (veja a seção 14 se usar a Cloudflare; sem ela, rode o AutoSSL em **SSL/TLS Status**).
 
 > O painel **precisa** de HTTPS público: o Facebook só aceita voltar do login para um endereço HTTPS, e o Instagram baixa os cards por esse endereço.
 
 ## 3. Enviar os arquivos
-Escolha um dos dois caminhos.
 - **Pelo Git do cPanel (recomendado):**
-  1. cPanel › **Git™ Version Control** › Criar, clonando `https://github.com/DevCassianoGalvao/meuportaldenoticias.git` para `/home/USUARIO/rede`.
-  2. Se o repositório for privado, adicione a chave SSH do cPanel como *Deploy key* no GitHub.
-  3. Para atualizar depois, use "Pull or Deploy".
-- **Por arquivo:** baixe o `.zip` do repositório, envie pelo Gerenciador de Arquivos para `/home/USUARIO/` e extraia como `rede/`.
+  1. cPanel › **Git™ Version Control** › Criar, clonando `https://github.com/DevCassianoGalvao/meuportaldenoticias.git` **para a pasta raiz do domínio** (`/home/USUARIO/meuportaldenoticias.online`). A pasta precisa estar vazia.
+  2. O `.htaccess` da pasta manda todo endereço para `painel/`: `https://meuportaldenoticias.online/` abre o painel, e nada fora de `painel/` (config.php, app/, storage/, .git/) pode ser aberto pelo navegador. Se preferir, troque a raiz do domínio para `.../painel`; funciona igual.
+  3. Se o repositório for privado, adicione a chave SSH do cPanel como *Deploy key* no GitHub.
+  4. Para atualizar: "Pull or Deploy" › **Update from Remote**. Para atualizar sozinho, use o cron da seção 7.
+- **Por arquivo:** baixe o `.zip` do repositório, envie pelo Gerenciador de Arquivos para a pasta raiz do domínio e extraia.
 
 ## 4. Ajustes do PHP
 cPanel › **Selecionar versão do PHP** (ou MultiPHP INI Editor), para o painel:
@@ -29,11 +29,9 @@ cPanel › **Selecionar versão do PHP** (ou MultiPHP INI Editor), para o painel
 - `upload_max_filesize = 12M`, `post_max_size = 16M`, `memory_limit = 256M` e `max_execution_time = 180` (gerar as versões de 10 portais com a IA pode levar mais de um minuto).
 
 ## 5. Configuração
-1. Em `/home/USUARIO/rede/`, copie `config.exemplo.php` para `config.php`.
-2. Preencha:
-   - os dados do banco;
-   - `url_base = https://painel.SEUDOMINIO.com.br`;
-   - `chave_app`: uma frase longa e aleatória. **Guarde-a. Se ela mudar, os tokens salvos deixam de abrir.**
+Abra `https://meuportaldenoticias.online/`. Sem o `config.php`, o painel abre a tela de configuração (`painel/configurar.php`): informe o nome do banco, o usuário e a senha (o banco tem de ser o do próprio servidor, `localhost`) e o endereço do painel. O painel confere o banco, gera a `chave_app` sozinho, grava o `config.php` com permissão 600 e mostra a chave uma vez. **Guarde a chave.** Se ela mudar, os tokens salvos deixam de abrir.
+
+Também dá para fazer à mão: copie `config.exemplo.php` para `config.php` e preencha.
 
 ## 6. Instalador
 1. Abra `https://painel.SEUDOMINIO.com.br/instalar.php`. Ele confere:
@@ -54,7 +52,10 @@ cPanel › **Cron Jobs**. Troque `USUARIO` pelo seu usuário. O instalador mostr
 10 7 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/tokens.php    >/dev/null 2>&1
 30 3 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/limpeza.php   >/dev/null 2>&1
 0 4 * * 0     /usr/local/bin/php /home/USUARIO/rede/cron/backup.php    >/dev/null 2>&1
+*/10 * * * *  cd /home/USUARIO/rede && /usr/local/cpanel/3rdparty/bin/git pull --ff-only -q >/dev/null 2>&1
 ```
+
+A última linha atualiza o painel com o GitHub a cada 10 minutos. Na Napoleon, troque `/home/USUARIO/rede` por `/home/USUARIO/meuportaldenoticias.online`. Mudanças no banco (`database/migracoes/`) não entram sozinhas: o README avisa quando houver uma.
 
 Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra "Rodando" em cada script.
 
@@ -95,7 +96,7 @@ Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra 
 
 ## 13. Permissões e segurança
 - `config.php`: permissão 600. `storage/` e `painel/uploads/`: 755.
-- Só `painel/` e `site/` são raízes de domínio. `app/`, `cron/`, `database/`, `storage/` e `config.php` ficam fora do alcance do navegador.
+- Só `painel/` e `site/` são abertos pelo navegador (diretamente, ou pelo `.htaccess` da pasta da rede, que manda tudo para `painel/`). `app/`, `cron/`, `database/`, `storage/` e `config.php` ficam fora do alcance do navegador.
 - `painel/.htaccess` força HTTPS e bloqueia as partes internas (`paginas/` e arquivos começados com `_`); `painel/uploads/.htaccess` impede rodar qualquer script enviado; `site/.htaccess` só deixa rodar o `index.php`.
 - Deixe `debug` como `false` no `config.php` e o modo simulado todo desligado.
 

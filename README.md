@@ -53,6 +53,7 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
   - sites que não mostram o endereço do painel nem o e-mail do dono;
   - `ferramentas/nova-senha.php` para quem esqueceu a senha.
   Revisão de ponta a ponta num SQLite com as travas do modo estrito do MySQL (tamanho de texto, inteiros e datas).
+- **Instalação pelo navegador:** sem `config.php`, o painel abre `configurar.php`, que confere o banco, gera a `chave_app` e grava o arquivo. O `.htaccess` da pasta da rede manda tudo para `painel/` quando a pasta é a raiz do domínio (como na Napoleon), sem expor `config.php`, `storage/` nem `.git/`.
 - **O que falta para entrar no ar** (detalhes em `docs/13-pendencias.md`): domínio do painel com HTTPS, instalação na Napoleon, chaves de IA, Brevo, contas da Meta e o teste real de cada fase (critérios em `docs/12`).
 
 Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.

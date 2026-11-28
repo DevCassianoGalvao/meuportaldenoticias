@@ -1,0 +1,4 @@
+# Painel privado: nada para indexar. Os cards em /uploads/ ficam liberados porque a Meta os baixa.
+User-agent: *
+Allow: /uploads/
+Disallow: /

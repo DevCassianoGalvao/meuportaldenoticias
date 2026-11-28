@@ -1,4 +1,6 @@
 # Site dos portais: tudo passa pelo index.php, menos os arquivos do tema.
+# Libera esta pasta mesmo se a pasta da rede ficar dentro do public_html (o .htaccess da raiz bloqueia tudo).
+Require all granted
 Options -Indexes
 DirectoryIndex index.php
 

@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Cada página trata o próprio POST no topo, define $titulo_pagina e escreve o conteúdo (capturado e colocado no layout).
  */
 
+// primeira visita, sem config.php: a instalação começa criando a configuração
+if (!getenv('REDE_CONFIG') && !is_file(__DIR__ . '/../config.php')) {
+    header('Location: configurar.php');
+    exit;
+}
 require __DIR__ . '/../app/bootstrap.php';
 cabecalhos_seguranca();
 

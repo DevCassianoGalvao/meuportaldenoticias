@@ -1,4 +1,6 @@
-# Painel: só index.php, instalar.php, api/*.php públicos e os arquivos estáticos.
+# Painel: só index.php, instalar.php, configurar.php, api/*.php públicos e os arquivos estáticos.
+# Libera esta pasta mesmo se a pasta da rede ficar dentro do public_html (o .htaccess da raiz bloqueia tudo).
+Require all granted
 Options -Indexes
 DirectoryIndex index.php
 

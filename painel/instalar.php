@@ -7,6 +7,11 @@ declare(strict_types=1);
  * Passo a passo: docs/11-hospedagem-e-instalacao.md
  */
 
+// primeira visita, sem config.php: a instalação começa criando a configuração
+if (!getenv('REDE_CONFIG') && !is_file(__DIR__ . '/../config.php')) {
+    header('Location: configurar.php');
+    exit;
+}
 require __DIR__ . '/../app/bootstrap.php';
 cabecalhos_seguranca();
 
@@ -34,7 +39,7 @@ function checagens(): array
         $c[] = ['Escrita em ' . str_replace(RAIZ . '/', '', $pasta), is_writable($pasta), 'Dê permissão 755 à pasta no Gerenciador de Arquivos.'];
     }
     $c[] = ['Endereço do painel com HTTPS', str_starts_with((string) config('url_base'), 'https://'),
-        'Ajuste url_base em config.php. O Instagram e o login do Facebook exigem HTTPS.'];
+        'Ajuste url_base em config.php e instale o certificado. O Instagram e o login do Facebook exigem HTTPS.'];
     try {
         Db::pdo();
         $c[] = ['Conexão com o banco', true, ''];
@@ -136,7 +141,8 @@ $crons = [
         <h2 class="entrada__sub">Agende o cron no cPanel</h2>
         <p class="ajuda">Em Cron Jobs, crie uma linha para cada comando. Se o caminho do PHP for diferente, troque <code><?= e($php) ?></code>.</p>
         <pre class="codigo"><?php foreach ($crons as $quando => $nome): ?><?= e("$quando  $php $raiz/cron/$nome.php >/dev/null 2>&1") . "\n" ?><?php endforeach; ?></pre>
-        <p class="ajuda">Os scripts do cron entram nas próximas fases. Pode agendar agora ou depois.</p>
+        <p class="ajuda">Para o painel se atualizar sozinho com o GitHub, acrescente também esta linha (troque o caminho do git se o cPanel mostrar outro):</p>
+        <pre class="codigo"><?= e("*/10 * * * *  cd $raiz && /usr/local/cpanel/3rdparty/bin/git pull --ff-only -q >/dev/null 2>&1") ?></pre>
     <?php endif; ?>
     <a class="botao botao--primario" href="<?= e(rota('entrar')) ?>">Entrar no painel</a>
 

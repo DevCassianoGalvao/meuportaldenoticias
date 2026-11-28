@@ -27,7 +27,8 @@ Tudo fica em `/home/USUARIO/rede/`, **fora** do `public_html`. Só `painel/` e `
 
 ```
 rede/
-├── config.php                 ← criado a partir de config.exemplo.php (não vai para o Git)
+├── .htaccess                  manda todo endereço para painel/ quando esta pasta é a raiz do domínio
+├── config.php                 ← criado por painel/configurar.php ou a partir de config.exemplo.php (não vai para o Git)
 ├── config.exemplo.php
 ├── app/                       ← núcleo (classes e funções)
 │   ├── bootstrap.php          carrega config, sessão, autoload simples
