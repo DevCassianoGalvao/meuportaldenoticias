@@ -1,0 +1,55 @@
+/* Modelo Manchete: bloco de título no topo na cor principal, foto embaixo, logo na junção. */
+
+.card--manchete {
+    grid-template-rows: 570px minmax(0, 1fr) auto;
+    --titulo-max: 100px;
+    --titulo-min: 52px;
+    --titulo-altura: 380px;
+}
+
+.card--manchete .card__bloco {
+    grid-row: 1;
+    grid-column: 1;
+    justify-content: flex-end;
+    padding: 56px 64px 92px;
+    background: var(--cor-primaria);
+    color: var(--cor-texto);
+}
+
+.card--manchete .card__editoria {
+    margin-bottom: 20px;
+    padding: 0;
+    background: none;
+    color: var(--cor-texto);
+    opacity: .85;
+}
+
+.card--manchete.card--urgente .card__editoria { padding: 10px 22px 9px; opacity: 1; }
+
+.card--manchete .card__midia { grid-area: 2 / 1 / -1 / -1; }
+
+.card--manchete .card__logo {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: end;
+    margin: 0 0 -52px 64px;
+}
+
+.card--manchete .card__rodape {
+    grid-row: 3;
+    grid-column: 1;
+    padding: 90px 64px 52px;
+    background: linear-gradient(to top, rgb(0 0 0 / .62), transparent);
+    color: #FFFFFF;
+    text-shadow: 0 1px 6px rgb(0 0 0 / .45);
+}
+
+.card--manchete.card--story {
+    grid-template-rows: 900px minmax(0, 1fr) auto;
+    --titulo-max: 124px;
+    --titulo-min: 64px;
+    --titulo-altura: 520px;
+}
+
+.card--manchete.card--story .card__bloco { padding-top: 270px; }
+.card--manchete.card--story .card__rodape { padding-bottom: 380px; }

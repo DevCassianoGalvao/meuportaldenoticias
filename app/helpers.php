@@ -50,8 +50,9 @@ function e(mixed $s): string
 
 function base_path(): string
 {
-    $d = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
-    return rtrim($d, '/');
+    $d = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    // endpoints em painel/api/ apontam para a raiz do painel
+    return preg_replace('#/api$#', '', $d) ?? $d;
 }
 
 function url(string $caminho = ''): string

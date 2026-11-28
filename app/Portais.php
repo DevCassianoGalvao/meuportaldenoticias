@@ -51,7 +51,9 @@ final class Portais
             'primeiro_comentario_ativo' => 1,
             'posts_dia_max' => 10, 'hora_inicio' => '07:00', 'hora_fim' => '22:00', 'intervalo_min' => 45,
             'postar_ig_feed' => 1, 'postar_ig_story' => 1, 'postar_fb' => 1,
-            'logo' => null,
+            'logo' => null, 'logo_negativo' => null,
+            'template' => 'faixa', 'tipografia_titulo' => 'anton', 'tipografia_apoio' => 'source-sans',
+            'titulo_caixa_alta' => 1, 'chamada_card' => 'Leia na legenda', 'mostrar_data' => 1,
         ];
     }
 
@@ -81,6 +83,12 @@ final class Portais
             'postar_ig_feed'            => post_bool('postar_ig_feed'),
             'postar_ig_story'           => post_bool('postar_ig_story'),
             'postar_fb'                 => post_bool('postar_fb'),
+            'template'                  => post('template', 'faixa'),
+            'tipografia_titulo'         => post('tipografia_titulo', 'anton'),
+            'tipografia_apoio'          => post('tipografia_apoio', 'source-sans'),
+            'titulo_caixa_alta'         => post_bool('titulo_caixa_alta'),
+            'chamada_card'              => post('chamada_card'),
+            'mostrar_data'              => post_bool('mostrar_data'),
         ];
 
         if ($d['nome'] === '') {
@@ -98,6 +106,18 @@ final class Portais
         }
         if (!isset(self::TONS[$d['tom_voz']])) {
             $d['tom_voz'] = 'informativo';
+        }
+        if (!isset(Cards::TEMPLATES[$d['template']])) {
+            $d['template'] = 'faixa';
+        }
+        if (!isset(Cards::FONTES_TITULO[$d['tipografia_titulo']])) {
+            $d['tipografia_titulo'] = 'anton';
+        }
+        if (!isset(Cards::FONTES_APOIO[$d['tipografia_apoio']])) {
+            $d['tipografia_apoio'] = 'source-sans';
+        }
+        if (mb_strlen($d['chamada_card']) > 40) {
+            $erros['chamada_card'] = 'A chamada pode ter até 40 caracteres.';
         }
         foreach (['hora_inicio', 'hora_fim'] as $h) {
             if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $d[$h])) {
@@ -155,19 +175,22 @@ final class Portais
         registrar_log('info', 'portais', 'Portal editado: ' . $d['nome'], $id);
     }
 
-    public static function trocarLogo(int $id, string $novoCaminho): void
+    /** $campo: 'logo' ou 'logo_negativo' */
+    public static function trocarLogo(int $id, string $novoCaminho, string $campo = 'logo'): void
     {
-        $antigo = Db::val('SELECT logo FROM portais WHERE id = ?', [$id]);
-        Db::update('portais', ['logo' => $novoCaminho, 'atualizado_em' => agora()], 'id = ?', [$id]);
+        $campo = $campo === 'logo_negativo' ? 'logo_negativo' : 'logo';
+        $antigo = Db::val("SELECT $campo FROM portais WHERE id = ?", [$id]);
+        Db::update('portais', [$campo => $novoCaminho, 'atualizado_em' => agora()], 'id = ?', [$id]);
         if ($antigo && $antigo !== $novoCaminho) {
             apagar_upload((string) $antigo);
         }
     }
 
-    public static function removerLogo(int $id): void
+    public static function removerLogo(int $id, string $campo = 'logo'): void
     {
-        $antigo = Db::val('SELECT logo FROM portais WHERE id = ?', [$id]);
-        Db::update('portais', ['logo' => null, 'atualizado_em' => agora()], 'id = ?', [$id]);
+        $campo = $campo === 'logo_negativo' ? 'logo_negativo' : 'logo';
+        $antigo = Db::val("SELECT $campo FROM portais WHERE id = ?", [$id]);
+        Db::update('portais', [$campo => null, 'atualizado_em' => agora()], 'id = ?', [$id]);
         apagar_upload($antigo ? (string) $antigo : null);
     }
 

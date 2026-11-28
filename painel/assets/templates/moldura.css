@@ -1,0 +1,63 @@
+/* Modelo Moldura: fundo de apoio, foto numa janela com filete na cor principal, título embaixo, logo no canto. */
+
+.card--moldura {
+    grid-template-rows: 780px minmax(0, 1fr) auto;
+    padding: 48px 48px 0;
+    --titulo-max: 96px;
+    --titulo-min: 50px;
+    --titulo-altura: 280px;
+}
+
+.card--moldura .card__midia {
+    grid-row: 1;
+    grid-column: 1;
+    outline: 6px solid var(--cor-primaria);
+    outline-offset: -6px;
+}
+
+.card--moldura .card__logo {
+    grid-row: 3;
+    grid-column: 1;
+    align-self: end;
+    justify-self: end;
+    height: 92px;
+    margin: 0 16px 44px 0;
+}
+
+.card--moldura .card__bloco {
+    grid-row: 2;
+    grid-column: 1;
+    padding: 40px 16px 0;
+    color: var(--sobre-secundaria);
+}
+
+.card--moldura .card__editoria {
+    margin-bottom: 18px;
+    padding: 0;
+    background: none;
+    color: var(--cor-primaria-legivel);
+}
+
+.card--moldura.card--urgente .card__editoria { padding: 10px 22px 9px; }
+
+.card--moldura .card__rodape {
+    grid-row: 3;
+    grid-column: 1;
+    align-self: end;
+    padding: 0 440px 70px 16px;
+    color: var(--sobre-secundaria);
+}
+
+.card--moldura .card__chamada { display: none; }
+
+.card--moldura.card--story {
+    grid-template-rows: 800px minmax(0, 1fr) auto;
+    padding-top: 260px;
+    --titulo-max: 120px;
+    --titulo-min: 62px;
+    --titulo-altura: 300px;
+}
+
+.card--moldura.card--story .card__logo { margin-bottom: 370px; }
+.card--moldura.card--story .card__rodape { padding-bottom: 396px; }
+.card--moldura.card--story .card__chamada { display: inline; }

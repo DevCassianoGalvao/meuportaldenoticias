@@ -1,0 +1,49 @@
+/* Modelo Plantão: barra na cor principal no topo, foto, título numa caixa branca sobreposta com borda grossa. */
+
+.card--plantao {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    --titulo-max: 92px;
+    --titulo-min: 48px;
+    --titulo-altura: 340px;
+}
+
+.card--plantao .card__rodape {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 30px 64px;
+    background: var(--cor-primaria);
+    color: var(--cor-texto);
+}
+
+.card--plantao .card__midia { grid-area: 2 / 1 / -1 / -1; }
+
+.card--plantao .card__logo { grid-row: 2; grid-column: 1; margin: 36px 0 0 48px; }
+
+.card--plantao .card__bloco {
+    grid-row: 3;
+    grid-column: 1;
+    margin: 0 48px 56px;
+    padding: 38px 48px 44px 40px;
+    border-left: 18px solid var(--cor-primaria);
+    background: #FFFFFF;
+    color: var(--tinta);
+    box-shadow: 0 20px 50px rgb(0 0 0 / .3);
+}
+
+.card--plantao .card__editoria {
+    margin-bottom: 16px;
+    padding: 0;
+    background: none;
+    color: var(--cor-primaria-sobre-branco);
+}
+
+.card--plantao.card--urgente .card__editoria { padding: 10px 22px 9px; }
+
+.card--plantao.card--story {
+    --titulo-max: 116px;
+    --titulo-min: 60px;
+    --titulo-altura: 560px;
+}
+
+.card--plantao.card--story .card__rodape { padding-top: 262px; }
+.card--plantao.card--story .card__bloco { margin-bottom: 380px; }

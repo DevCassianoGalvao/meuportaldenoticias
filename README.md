@@ -37,6 +37,7 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
 
 - **Fase 1 pronta (falta validar num MySQL real):** instalador, login, painel com o visual definido em `docs/08`, cadastro de portais (criar, editar, duplicar, arquivar, restaurar e excluir) e Ajustes (IA, E-mail, Meta, Editorias, Senha e Registro).
 - As integrações (IA, Meta, Brevo) ainda não fazem chamadas reais. Os ajustes só guardam os dados, com as chaves criptografadas.
-- Próxima: fase 2, templates de card e conversão em JPEG (`docs/05`).
+- **Fase 2 pronta:** 5 modelos de card (feed 1080×1350 e Story 1080×1920), 10 tipografias de título, aba Aparência com prévia ao vivo e download em JPEG, e o endpoint que recebe os cards (`painel/api/enviar-card.php`).
+- Próxima: fase 3, fontes de notícia e coleta (`docs/07`).
 
 Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.

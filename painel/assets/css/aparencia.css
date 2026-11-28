@@ -1,0 +1,169 @@
+/* Aba Aparência do portal: ajustes à esquerda, prévia fixa à direita. */
+
+.aparencia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+    gap: var(--e8);
+    align-items: start;
+}
+
+.aparencia__previa {
+    position: sticky;
+    top: var(--e4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--e4);
+}
+
+.previa-controles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e3);
+    padding: var(--e4);
+    border: 1px solid var(--filete);
+    border-radius: var(--r-painel);
+    background: #FFFFFF;
+}
+
+.previa-controles .acoes {
+    margin-top: var(--e1);
+}
+
+.previa-controles .opcao {
+    padding: 0;
+}
+
+/* A "mesa de luz": cópias sobre fundo claro */
+.previas {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--e4);
+    align-items: start;
+    padding: var(--e4);
+    border-radius: var(--r-painel);
+    background: var(--vidro);
+}
+
+.previa {
+    margin: 0;
+    min-width: 0;
+}
+
+.previa__palco {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: #2A2F35;
+    box-shadow: var(--sombra-copia);
+}
+
+.previa__palco > .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.previa__legenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e2);
+    margin-top: var(--e2);
+    font-size: var(--t-pequeno);
+    color: var(--grafite-claro);
+}
+
+/* Modelos com miniatura ao vivo */
+.modelos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--e3);
+}
+
+.modelo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    cursor: pointer;
+}
+
+.modelo__radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modelo__palco {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: #2A2F35;
+    box-shadow: var(--sombra-copia);
+    outline: 3px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color .15s ease;
+}
+
+.modelo__palco > .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.modelo__nome {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--grafite-claro);
+}
+
+.modelo:hover .modelo__palco {
+    outline-color: var(--filete);
+}
+
+.modelo__radio:checked + .modelo__palco {
+    outline-color: var(--lapis);
+}
+
+.modelo__radio:checked ~ .modelo__nome {
+    color: var(--grafite);
+}
+
+.modelo__radio:focus-visible + .modelo__palco {
+    outline-color: var(--lapis);
+    box-shadow: 0 0 0 6px var(--lapis-fundo), var(--sombra-copia);
+}
+
+.pre-logo__caixa--escura {
+    background: #2A2F35;
+    color: #C9D2D9;
+}
+
+#previa-foto-arquivo {
+    margin-top: var(--e1);
+    font-size: var(--t-pequeno);
+}
+
+@media (max-width: 1180px) {
+    .aparencia {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aparencia__previa {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 520px) {
+    .previas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .previa--story {
+        width: 72%;
+    }
+}

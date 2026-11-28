@@ -1,0 +1,21 @@
+/* Fontes dos cards (OFL). Geradas por ferramentas/gerar_fontes.py. Títulos: um peso só, registrado como 400 e 700 para o navegador não sintetizar negrito. */
+@font-face { font-family: "Card Anton"; src: url("../fontes/cards/anton-400.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Roboto Condensed"; src: url("../fontes/cards/roboto-condensed-700.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Open Sans Condensed"; src: url("../fontes/cards/open-sans-condensed-800.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Archivo Black"; src: url("../fontes/cards/archivo-black-400.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Montserrat"; src: url("../fontes/cards/montserrat-800.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Poppins"; src: url("../fontes/cards/poppins-700.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Fira Sans Black"; src: url("../fontes/cards/fira-sans-900.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Inter Black"; src: url("../fontes/cards/inter-900.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Bitter"; src: url("../fontes/cards/bitter-800.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Lora"; src: url("../fontes/cards/lora-700.woff") format("woff"); font-weight: 100 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Source Sans"; src: url("../fontes/cards/source-sans-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Source Sans"; src: url("../fontes/cards/source-sans-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Inter"; src: url("../fontes/cards/inter-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Inter"; src: url("../fontes/cards/inter-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Roboto"; src: url("../fontes/cards/roboto-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Roboto"; src: url("../fontes/cards/roboto-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Open Sans"; src: url("../fontes/cards/open-sans-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Open Sans"; src: url("../fontes/cards/open-sans-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Fira Sans"; src: url("../fontes/cards/fira-sans-400.woff") format("woff"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "Card Fira Sans"; src: url("../fontes/cards/fira-sans-700.woff") format("woff"); font-weight: 700; font-style: normal; font-display: block; }

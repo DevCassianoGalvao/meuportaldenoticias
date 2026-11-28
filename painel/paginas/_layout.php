@@ -23,7 +23,11 @@ $contadores = ['mesa' => [$novas, ''], 'monitorar' => [$alertas, 'alerta']];
 <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/img/icone.svg')) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/css/base.css')) ?>">
 <link rel="stylesheet" href="<?= e(url('assets/css/componentes.css')) ?>">
+<?php foreach ($estilos_extras ?? [] as $css): ?><link rel="stylesheet" href="<?= e(url($css)) ?>">
+<?php endforeach; ?>
 <script src="<?= e(url('assets/js/painel.js')) ?>" defer></script>
+<?php foreach ($scripts_extras ?? [] as $js): ?><script src="<?= e(url($js)) ?>" defer></script>
+<?php endforeach; ?>
 </head>
 <body>
 <div class="app">

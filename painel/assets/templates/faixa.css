@@ -1,0 +1,42 @@
+/* Modelo Faixa: foto em tela cheia, faixa sólida na cor principal embaixo, tarja da editoria encostada nela. */
+
+.card--faixa {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    --titulo-max: 104px;
+    --titulo-min: 56px;
+    --titulo-altura: 372px;
+}
+
+.card--faixa .card__midia { grid-area: 1 / 1 / -1 / -1; }
+.card--faixa .card__logo { grid-area: 1 / 1; margin: 56px 0 0 64px; }
+
+.card--faixa .card__bloco {
+    grid-row: 2;
+    grid-column: 1;
+    padding: 40px 64px 0;
+    background: var(--cor-primaria);
+    color: var(--cor-texto);
+}
+
+.card--faixa .card__editoria {
+    margin: -102px 0 38px -64px;
+    padding-left: 64px;
+}
+
+.card--faixa .card__rodape {
+    grid-row: 3;
+    grid-column: 1;
+    padding: 28px 64px 52px;
+    background: var(--cor-primaria);
+    color: var(--cor-texto);
+}
+
+.card--faixa.card--story {
+    --titulo-max: 128px;
+    --titulo-min: 66px;
+    --titulo-altura: 560px;
+}
+
+.card--faixa.card--story .card__logo { margin-top: 280px; }
+.card--faixa.card--story .card__bloco { padding-top: 52px; }
+.card--faixa.card--story .card__rodape { padding-bottom: 380px; }

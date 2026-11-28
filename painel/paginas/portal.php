@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Criar e editar um portal. Abas: Dados, Agenda, Redação, Redes (aparência avançada: fase 2; fontes: fase 3; site: fase 7). */
+/** Criar e editar um portal. Abas: Dados, Aparência, Agenda, Redação, Redes (fontes: fase 3; site: fase 7). */
 
 $id = post_int('id', 0, PHP_INT_MAX, 0) ?: (int) ($_GET['id'] ?? 0);
 $portal = $id ? Portais::obter($id) : null;
@@ -15,7 +15,8 @@ $erros = [];
 
 // qual aba mostra cada campo (para abrir a aba com erro)
 $abaDoCampo = [
-    'nome' => 'dados', 'cidade' => 'dados', 'uf' => 'dados', 'descricao' => 'dados', 'logo' => 'dados',
+    'nome' => 'dados', 'cidade' => 'dados', 'uf' => 'dados', 'descricao' => 'dados',
+    'logo' => 'aparencia', 'logo_negativo' => 'aparencia', 'chamada_card' => 'aparencia',
     'posts_dia_max' => 'agenda', 'hora_inicio' => 'agenda', 'hora_fim' => 'agenda', 'intervalo_min' => 'agenda',
     'tom_voz' => 'redacao', 'instrucoes_ia' => 'redacao', 'assinatura_legenda' => 'redacao',
     'postar_ig_feed' => 'redes', 'postar_ig_story' => 'redes', 'postar_fb' => 'redes',
@@ -23,12 +24,15 @@ $abaDoCampo = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$dados, $erros] = Portais::lerFormulario($id ?: null);
-    $temLogo = !empty($_FILES['logo']) && ($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-    if ($temLogo) {
-        try {
-            imagedestroy(carregar_imagem_enviada($_FILES['logo']));
-        } catch (RuntimeException $e) {
-            $erros['logo'] = $e->getMessage();
+    $logosEnviados = [];
+    foreach (['logo', 'logo_negativo'] as $campoLogo) {
+        if (!empty($_FILES[$campoLogo]) && ($_FILES[$campoLogo]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                imagedestroy(carregar_imagem_enviada($_FILES[$campoLogo]));
+                $logosEnviados[] = $campoLogo;
+            } catch (RuntimeException $e) {
+                $erros[$campoLogo] = $e->getMessage();
+            }
         }
     }
 
@@ -39,10 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $id = Portais::criar($dados);
             }
-            if ($temLogo) {
-                Portais::trocarLogo($id, (string) salvar_imagem_enviada('logo', 'portais/' . $id, 'logo'));
-            } elseif ($portal && post_bool('remover_logo')) {
-                Portais::removerLogo($id);
+            foreach (['logo', 'logo_negativo'] as $campoLogo) {
+                if (in_array($campoLogo, $logosEnviados, true)) {
+                    Portais::trocarLogo($id, (string) salvar_imagem_enviada($campoLogo, 'portais/' . $id, str_replace('_', '-', $campoLogo)), $campoLogo);
+                } elseif ($portal && post_bool('remover_' . $campoLogo)) {
+                    Portais::removerLogo($id, $campoLogo);
+                }
             }
             if ($dados['posts_dia_max'] * 2 > 40) {
                 flash('atencao', 'Atenção: com ' . $dados['posts_dia_max'] . ' posts por dia, o portal pode chegar perto do limite de 50 publicações do Instagram em 24 horas.');
@@ -57,13 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valores = array_merge($valores, $dados);
 }
 
-$abas = ['dados' => 'Dados', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes'];
+$abas = ['dados' => 'Dados', 'aparencia' => 'Aparência', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes'];
 $abasComErro = array_unique(array_map(fn($c) => $abaDoCampo[$c] ?? 'dados', array_keys($erros)));
 $abaInicial = $abasComErro[0] ?? 'dados';
 $hora = fn(string $k) => substr((string) ($valores[$k] ?? ''), 0, 5);
 $valores['hora_inicio'] = $hora('hora_inicio');
 $valores['hora_fim'] = $hora('hora_fim');
 $titulo_pagina = $portal ? $portal['nome'] : 'Novo portal';
+$estilos_extras = array_merge(
+    ['assets/css/cards-fontes.css', 'assets/css/aparencia.css', 'assets/templates/base.css'],
+    array_map(fn($t) => "assets/templates/$t.css", array_keys(Cards::TEMPLATES))
+);
+$scripts_extras = ['assets/vendor/html-to-image/html-to-image.js', 'assets/js/cards.js', 'assets/js/aparencia.js'];
 
 $descricaoTom = [
     'informativo' => 'Sóbrio e direto, sem adjetivos de valor. É o padrão.',
@@ -114,40 +125,10 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
                         'ajuda' => 'Uma ou duas frases sobre o portal. Ajuda a IA a entender o público e o assunto.']) ?>
                 </div>
 
-                <hr class="divisor">
-                <h2 class="secao-titulo">Cores e logo</h2>
-                <div class="cores">
-                    <?php foreach (['cor_primaria' => 'Cor principal', 'cor_secundaria' => 'Cor de apoio', 'cor_texto' => 'Cor do texto sobre a principal'] as $k => $r): ?>
-                        <div class="cor">
-                            <label for="c-<?= e($k) ?>" class="campo__rotulo"><?= e($r) ?></label>
-                            <div class="cor__campo">
-                                <input type="color" id="c-<?= e($k) ?>" name="<?= e($k) ?>" value="<?= e(strtolower((string) $valores[$k])) ?>" data-cor-hex="hex-<?= e($k) ?>">
-                                <code id="hex-<?= e($k) ?>"><?= e(strtoupper((string) $valores[$k])) ?></code>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-                <p class="campo__ajuda">Os modelos de card e a escolha da tipografia chegam na próxima fase. Estas cores já são usadas neles.</p>
-
-                <div class="campo<?= isset($erros['logo']) ? ' campo--erro' : '' ?>">
-                    <span class="campo__rotulo">Logo</span>
-                    <div class="pre-logo">
-                        <div class="pre-logo__caixa" id="pre-logo">
-                            <?php if (!empty($valores['logo'])): ?><img src="<?= e(url_upload($valores['logo'])) ?>" alt="Logo atual de <?= e($valores['nome']) ?>"><?php else: ?>Sem logo<?php endif; ?>
-                        </div>
-                        <div>
-                            <label class="so-leitor" for="c-logo">Enviar logo</label>
-                            <input type="file" id="c-logo" name="logo" accept="image/png,image/jpeg,image/webp" data-previa="pre-logo">
-                            <p class="campo__ajuda">PNG com fundo transparente funciona melhor. Até 10 MB.</p>
-                            <?php if (!empty($valores['logo'])): ?>
-                                <?= opcao('remover_logo', 'Remover o logo atual', []) ?>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    <?php if (isset($erros['logo'])): ?><p class="campo__erro"><?= e($erros['logo']) ?></p><?php endif; ?>
-                </div>
             </div>
         </div>
+
+        <?php require __DIR__ . '/_aparencia.php'; ?>
 
         <!-- Agenda -->
         <div class="aba-painel" role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" data-painel="agenda" hidden>

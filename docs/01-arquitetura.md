@@ -75,16 +75,17 @@ rede/
 │   ├── api/                   endpoints JSON usados pelo JS (salvar-versao.php, enviar-card.php…)
 │   ├── assets/
 │   │   ├── css/  js/  img/
-│   │   ├── fontes/            woff2/ttf das tipografias do painel e dos templates
-│   │   ├── templates/         os 5 templates de card (HTML/CSS)
+│   │   ├── fontes/            tipografias do painel; fontes/cards/ tem as dos cards (woff)
+│   │   ├── templates/         base.css + os 5 templates de card (CSS)
 │   │   └── vendor/            html-to-image (MIT) e licença
 │   └── uploads/               mídia pública: logos, fotos, cards (sem execução de PHP)
 ├── site/                      ← raiz dos domínios dos portais com site
 │   ├── index.php              identifica o portal pelo domínio
 │   └── tema/
 ├── storage/                   logs, cache, travas do cron (bloqueado por .htaccess)
-└── testes/
-    └── respostas/             respostas gravadas para o modo simulado das integrações
+├── testes/
+│   └── respostas/             respostas gravadas para o modo simulado das integrações
+└── ferramentas/               scripts só de desenvolvimento (ex.: gerar_fontes.py). Não rodam na hospedagem.
 ```
 
 > **Por que `uploads/` fica no painel:** o Instagram exige uma URL pública para baixar a imagem. Os cards ficam em `https://painel.SEUDOMINIO/uploads/...`. O site dos portais usa as mesmas URLs absolutas.

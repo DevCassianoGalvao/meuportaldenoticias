@@ -32,14 +32,20 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** rodar o instalador e repetir o fluxo num MySQL real (a Napoleon). O instalador só foi testado até a tela de checagens e a divisão do SQL (19 comandos no schema).
 
 ## Fase 2 — Templates de card
-- [ ] Tipografias do título e de apoio em `painel/assets/fontes/`, com licenças
-- [ ] `cards.js`: `montarCard`, `ajustarTitulo`, conversão em JPEG, envio com progresso
-- [ ] Os 5 templates (`faixa`, `degrade`, `moldura`, `manchete`, `plantao`) em feed e Story, respeitando as margens de segurança
-- [ ] `html-to-image` copiado em `vendor/` com a licença
-- [ ] Aba Aparência: escolha de template com miniaturas ao vivo, cores, "sugerir cores do logo", aviso de contraste, tipografias, caixa alta, chamada, data, logos, prévia de feed e Story com título editável
-- [ ] `api/enviar-card.php` com todas as validações
-- [ ] Botão "Baixar prévia em JPEG" na aba Aparência (testa a conversão sem precisar de pauta)
+- [x] Tipografias do título e de apoio em `painel/assets/fontes/cards/`, com licenças (10 de título, 5 de apoio; ver mudança na lista em `05`)
+- [x] `cards.js`: `montar`, `ajustarTitulo`, `preparar`, `gerarJpeg`, `enviar`, com o progresso a cargo da Mesa (fase 4)
+- [x] Os 5 templates (`faixa`, `degrade`, `moldura`, `manchete`, `plantao`) em feed e Story, respeitando as margens de segurança
+- [x] `html-to-image` copiado em `vendor/` com a licença
+- [x] Aba Aparência: escolha de template com miniaturas ao vivo, cores, "sugerir cores do logo", aviso de contraste, tipografias, caixa alta, chamada, data, logos, prévia de feed e Story com título editável
+- [x] `api/enviar-card.php` com todas as validações
+- [x] Botão "Baixar em JPEG" na aba Aparência (testa a conversão sem precisar de pauta)
 - **Critério:** os JPEGs baixados saem com 1080×1350 e 1080×1920 exatos, com as fontes certas, no Chrome e no Edge, para os 5 templates com títulos de 30 e de 90 caracteres.
+  - Verificado no Chrome (sem cabeça, via Playwright):
+    - os 5 modelos × feed e Story × títulos de 40 e de 128 caracteres geraram 20 JPEGs nas dimensões exatas, todos com o título cabendo;
+    - as 10 fontes de título apareceram certas no JPEG;
+    - o logo quebrado caiu para o nome do portal sem derrubar a conversão;
+    - `enviar-card.php` aceitou o card certo e recusou tamanho errado, versão não aprovada e CSRF inválido.
+  - **Falta:** conferir no Edge (usa o mesmo motor do Chrome) e num Chrome comum, fora do modo sem cabeça.
 
 ## Fase 3 — Fontes e coleta
 - [ ] Aba Fontes do portal: colar URLs, detectar o tipo, testar, seletores, palavras exigidas
