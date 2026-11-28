@@ -48,15 +48,22 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** conferir no Edge (usa o mesmo motor do Chrome) e num Chrome comum, fora do modo sem cabeça.
 
 ## Fase 3 — Fontes e coleta
-- [ ] Aba Fontes do portal: colar URLs, detectar o tipo, testar, seletores, palavras exigidas
-- [ ] `Http` com proteção contra SSRF, `Extrator` (JSON-LD, metatags, corpo, imagens) e `Coletor`
-- [ ] `cron/coletar.php` com trava, limites de tempo e regras de primeira coleta e de 48 horas
-- [ ] Download e tratamento das fotos
-- [ ] Deduplicação por URL e por título parecido
-- [ ] Pré-seleção de portais
-- [ ] Tela Fontes (estado, erros, "Coletar agora")
-- [ ] Alerta interno (sem e-mail ainda) de fonte com 5 erros seguidos
+- [x] Aba Fontes do portal: colar URLs, detectar o tipo, testar, palavras exigidas (os seletores ficam na página de cada fonte, com teste antes de salvar)
+- [x] `Http` com proteção contra SSRF, `Extrator` (JSON-LD, metatags, corpo, imagens) e `Coletor`
+- [x] `cron/coletar.php` com trava, limites de tempo e regras de primeira coleta e de 48 horas
+- [x] Download e tratamento das fotos
+- [x] Deduplicação por URL e por título parecido
+- [x] Pré-seleção de portais
+- [x] Tela Fontes (estado, erros, "Coletar agora")
+- [x] Alerta interno (sem e-mail ainda) de fonte com 5 erros seguidos
 - **Critério:** com 5 fontes reais de Nova Friburgo cadastradas, 24 horas de cron sem pautas repetidas, com texto e fotos corretos em pelo menos 90% das pautas.
+  - Verificado aqui, com um servidor local que imita fontes (a rede deste ambiente não alcança sites reais):
+    - RSS e Atom, página HTML com e sem seletores, página em ISO-8859-1, JSON-LD com `@graph`, fotos em JPEG, PNG e WebP;
+    - primeira coleta (5 itens, o resto vira "visto"), itens com mais de 48 horas, palavras de bloqueio, mesma notícia em outro endereço e título parecido (aviso, sem descartar);
+    - matéria com erro 500 (tenta 3 vezes e abandona) e fonte que falha 5 vezes seguidas (abre o alerta e fecha quando volta);
+    - trava do cron, recusa pelo navegador, e a proteção contra endereços internos (127.x, 10.x, 192.168.x, 169.254.x, IPv6 local, portas diferentes de 80 e 443);
+    - telas no Chrome (desktop e celular): cadastro pela aba do portal, tela Fontes, "Testar fonte", "Coletar agora", edição de seletores.
+  - **Falta:** rodar com as fontes reais de Nova Friburgo por 24 horas na hospedagem e conferir o texto e as fotos de uma amostra das pautas. É nesse teste que aparecem as particularidades de cada site, e os seletores são o ajuste para elas.
 
 ## Fase 4 — Mesa e IA
 - [ ] `Ia\Provedor` com Anthropic, OpenAI e Gemini, mais "Testar conexão"

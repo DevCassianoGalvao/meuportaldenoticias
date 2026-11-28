@@ -135,7 +135,7 @@ As ações têm o mesmo nome do começo ao fim do fluxo.
    - **Novo e Editar**, em abas:
      - Dados: nome, cidade, descrição.
      - Aparência: `05-cards-e-templates.md`.
-     - Fontes: `07-fontes-e-coleta.md`.
+     - Fontes: endereços colados (um por linha), palavras exigidas por fonte, "Testar fonte" e "Tirar deste portal". Ver `07-fontes-e-coleta.md`.
      - Redes: conexão, redes ligadas e primeiro comentário.
      - Agenda: posts por dia, janela de horário e intervalo.
      - Redação: tom, instruções e assinatura.
@@ -143,7 +143,7 @@ As ações têm o mesmo nome do começo ao fim do fluxo.
    - **Duplicar:** pede só o novo nome. Copia tudo menos o logo, a conexão com a Meta e o domínio, e abre a edição.
    - **Arquivar:** confirmação simples. Para coletas e publicações e cancela a fila do portal.
    - **Excluir:** só para portal arquivado. Pede para digitar o nome do portal e explica: "Apaga o portal, as versões, os cards e as métricas deste sistema. Os posts que já estão no Instagram e no Facebook continuam lá."
-5. **Fontes:** todas as fontes da rede, com estado (último sucesso, erros seguidos), portais ligados, "Testar fonte" e "Coletar agora".
+5. **Fontes:** todas as fontes da rede, com estado (última coleta, erros seguidos), portais ligados, "Testar fonte", "Coletar agora", "Editar" (seletores, editoria sugerida, intervalo e palavras de bloqueio), "Pausar" e "Adicionar fontes". Fontes com 5 erros seguidos aparecem em destaque no topo.
 6. **Monitorar:** `09-monitoramento-e-alertas.md`.
 7. **Ajustes** (Configurações):
    - IA: provedor, modelos, chaves, preços, teto mensal e testar.

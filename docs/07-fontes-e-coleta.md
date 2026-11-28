@@ -8,7 +8,9 @@ Em Portais › Novo/Editar › **Fontes**, o dono cola URLs, uma por linha. Para
    - **RSS ou Atom:** o conteúdo XML tem `<rss>` ou `<feed>`, e a fonte vira `tipo = rss`.
    - **HTML com feed declarado:** se a página tem `<link rel="alternate" type="application/rss+xml">`, o sistema usa esse feed e grava `tipo = rss`.
    - **HTML sem feed:** a fonte vira `tipo = html`. Os seletores vêm vazios, e o sistema tenta o padrão (links dentro de `article`, `h2` e `h3` que apontam para o mesmo domínio).
-3. O botão **"Testar fonte"** mostra os 10 itens que seriam coletados (título e link). Se o resultado estiver errado numa fonte HTML, o dono ajusta os seletores (`seletor_item`, `seletor_link`, `seletor_titulo`).
+   - Em sites WordPress sem feed declarado, o sistema ainda tenta `/feed/` uma vez.
+   - A criação lê até 5 endereços por vez (cada um leva alguns segundos). Endereço sem `http://` ganha `https://`.
+3. O botão **"Testar fonte"** (na aba Fontes do portal, na tela Fontes e na página da fonte) mostra os 10 itens que seriam coletados (título, link e data). Se o resultado estiver errado numa fonte HTML, o dono ajusta os seletores (`seletor_item`, `seletor_link`, `seletor_titulo`) na página da fonte (Fontes › Editar) e testa com os valores digitados, antes de salvar.
 4. Campos opcionais por ligação: `palavras_exigidas` (ver `03-fluxo-editorial.md`, seção 2). Por fonte: editoria sugerida, intervalo e palavras de bloqueio.
 
 **Seletores aceitos** (convertidos em XPath pelo `Extrator`): `tag`, `.classe`, `#id`, `tag.classe`, descendência com espaço (`div.lista a`) e `[atributo]`. É um subconjunto pequeno e suficiente, sem biblioteca externa.
@@ -18,19 +20,33 @@ Em Portais › Novo/Editar › **Fontes**, o dono cola URLs, uma por linha. Para
 ## Coleta (`cron/coletar.php` + `Coletor`)
 
 A cada execução:
-1. Seleciona até 8 fontes ativas cuja `ultima_coleta` seja anterior a `agora - intervalo_min`, das mais atrasadas para as mais recentes.
+1. Seleciona até 8 fontes ativas, **com pelo menos um portal ativo ligado**, cuja `ultima_coleta` seja anterior a `agora - intervalo_min`, das mais atrasadas para as mais recentes (as que nunca coletaram vão primeiro). O botão "Coletar agora" ignora o intervalo e a ligação com portais.
 2. Baixa a lista (RSS ou HTML) e, para cada item ainda não visto (`hash_url` não existe em `pautas`), aplica estes filtros:
    - descarta itens com data de publicação de mais de 48 horas;
-   - na **primeira coleta** de uma fonte nova, pega só os 5 itens mais recentes, para não inundar a Mesa;
+   - na **primeira coleta** de uma fonte nova (enquanto `ultimo_sucesso` for nulo), pega só os 5 itens mais recentes, para não inundar a Mesa. Os outros viram "vistos" (ver abaixo) e nunca aparecem depois;
    - descarta se o título contiver alguma `palavras_bloqueio`.
+   - Fontes HTML costumam não ter data na lista. Nesse caso a data é conferida depois de abrir a matéria, e uma matéria com mais de 48 horas também vira "vista".
 3. Para cada item aprovado (até 10 por execução), abre a página da matéria com o `Extrator`, cria a pauta (`origem = fonte`, `status = nova`), baixa as fotos e calcula os portais pré-marcados.
 4. Em sucesso, grava `ultimo_sucesso` e zera `erros_seguidos`. Em erro, incrementa `erros_seguidos` e grava `ultimo_erro`. Com 5 erros seguidos, alerta.
+
+**Itens "vistos":** o que a coleta decide ignorar (antigo, bloqueado, repetido sob outro endereço ou fora do limite da primeira coleta) é gravado em `pautas` com `status = descartada`, o motivo em `erro` e sem `titulo_normalizado`. Assim o mesmo endereço nunca é olhado de novo e não entra na comparação de títulos. A Mesa não mostra essas linhas.
+
+**Matéria que não abre:** a coleta tenta de novo nas execuções seguintes. Na terceira falha seguida a matéria vira "vista" e o motivo vai para os registros. Se **todas** as matérias tentadas numa execução falham, a fonte recebe um erro (a lista abriu, mas as páginas não).
+
+**Título da pauta:** em fonte RSS vale o título do feed (já vem limpo). Em fonte HTML vale o título da própria matéria (JSON-LD, `og:title`, `h1`, `<title>`), porque o texto do link na lista costuma trazer data e categoria.
+
+**Texto curto:** se a página rende menos de 80 caracteres, a coleta usa o conteúdo completo do feed (`content:encoded`) ou o resumo, quando eles tiverem 80 caracteres ou mais. Senão, conta como falha.
 
 **Boa educação com os sites:**
 - intervalo mínimo de 10 minutos por fonte;
 - no máximo 1 requisição por segundo ao mesmo domínio;
 - user-agent identificado;
-- timeout de 20 segundos.
+- timeout de 20 segundos (o cron o reduz perto dos 45 segundos de limite);
+- intervalo mínimo de 10 minutos por fonte, validado ao salvar.
+
+**Segurança das requisições (`Http`):** só `http` e `https`, portas 80 e 443, sem usuário e senha na URL. Cada endereço, e cada redirecionamento (até 5), tem o IP conferido: faixas privadas, loopback, link local (169.254.x, que inclui o endereço de metadados de nuvem), 100.64.0.0/10 e IPv6 local são recusados. O IP conferido é fixado na conexão (`CURLOPT_RESOLVE`), para o DNS não trocar de resposta no meio. Páginas têm limite de 5 MB e imagens de 12 MB.
+
+**Modo simulado:** com `'simular' => ['http' => true]`, `Http` não vai à internet. Ele lê `testes/respostas/http/indice.json`, que liga cada URL a um arquivo gravado (ou a uma mensagem de erro). A pasta traz um exemplo. Para testes numa máquina com servidor local, `'http_permitir_local' => true` libera localhost e outras portas; **nunca** ligue isso na hospedagem.
 
 ## Extração de uma matéria (`Extrator`)
 

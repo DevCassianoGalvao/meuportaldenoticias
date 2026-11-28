@@ -91,7 +91,7 @@ nova ──► gerando ──► em_revisao ──► aprovada ──► publica
 - `em_revisao`: as versões existem e estão na folha de contato.
 - `aprovada`: pelo menos uma versão foi aprovada e agendada.
 - `publicada`: todas as publicações agendadas terminaram (com sucesso ou com erro definitivo).
-- `descartada`: o dono descartou a pauta.
+- `descartada`: o dono descartou a pauta. A coleta também usa este estado para guardar endereços "vistos" que não devem voltar (antigos, bloqueados, repetidos); nesse caso `erro` traz o motivo e a Mesa não mostra a linha (ver `07-fontes-e-coleta.md`).
 - `erro`: a geração falhou e o motivo fica em `erro`.
 
 ### `versoes`

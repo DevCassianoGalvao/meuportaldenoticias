@@ -34,5 +34,9 @@ return [
         'ia'     => false,
         'brevo'  => false,
         'busca'  => false,
+        'http'   => false,   // fontes e fotos: lê testes/respostas/http/ em vez da internet
     ],
+
+    // SÓ para testes na sua máquina, com um servidor local imitando fontes. Na hospedagem, deixe fora.
+    // 'http_permitir_local' => true,
 ];

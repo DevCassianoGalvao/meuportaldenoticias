@@ -15,3 +15,4 @@ O que ainda falta decidir ou confirmar. Atualize esta lista conforme cada item f
 | 9 | **Brevo:** remetente `contato@cassianogalvao.com.br` verificado e domínio autenticado | Fase 6 | Dono |
 | 10 | **Frequência do aviso de pautas esperando.** Sugestão: no máximo a cada 3 horas, das 7h às 22h | Nada | Dono |
 | 11 | **Tema do site:** um tema base com as cores do portal na fase 7. Temas extras ficam para depois | Nada | — |
+| 12 | **Testar a coleta com as fontes reais de Nova Friburgo** (Prefeitura, Câmara, g1 Região Serrana, A Voz da Serra…) por 24 horas na hospedagem e conferir uma amostra de pautas. A fase 3 foi testada só com fontes simuladas; sites reais podem pedir seletores ou bloquear leitores automáticos | Critério da fase 3 | Dono, na instalação |

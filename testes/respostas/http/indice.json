@@ -1,0 +1,5 @@
+{
+  "https://exemplo.test/feed.xml": {"arquivo": "feed-exemplo.xml", "tipo": "application/rss+xml; charset=utf-8"},
+  "https://exemplo.test/noticia/1": {"arquivo": "noticia-exemplo.html", "tipo": "text/html; charset=utf-8"},
+  "https://exemplo.test/fora-do-ar": {"erro": "O site demorou demais para responder."}
+}

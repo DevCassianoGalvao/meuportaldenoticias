@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/** Criar e editar um portal. Abas: Dados, Aparência, Agenda, Redação, Redes (fontes: fase 3; site: fase 7). */
+/** Criar e editar um portal. Abas: Dados, Aparência, Fontes, Agenda, Redação, Redes (site: fase 7). */
 
 $id = post_int('id', 0, PHP_INT_MAX, 0) ?: (int) ($_GET['id'] ?? 0);
 $portal = $id ? Portais::obter($id) : null;
@@ -20,6 +20,7 @@ $abaDoCampo = [
     'posts_dia_max' => 'agenda', 'hora_inicio' => 'agenda', 'hora_fim' => 'agenda', 'intervalo_min' => 'agenda',
     'tom_voz' => 'redacao', 'instrucoes_ia' => 'redacao', 'assinatura_legenda' => 'redacao',
     'postar_ig_feed' => 'redes', 'postar_ig_story' => 'redes', 'postar_fb' => 'redes',
+    'fontes_novas' => 'fontes',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -50,10 +51,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Portais::removerLogo($id, $campoLogo);
                 }
             }
+            // fontes: palavras exigidas, remoções e endereços novos (o sistema abre cada um para descobrir o tipo)
+            Fontes::salvarLigacoes($id, (array) ($_POST['ligacao_palavras'] ?? []), (array) ($_POST['ligacao_remover'] ?? []));
+            if (trim(post('fontes_novas')) !== '') {
+                foreach (Fontes::mensagensDoCadastro(Fontes::adicionarPorTexto(post('fontes_novas'), [$id])) as [$tipoMsg, $msg]) {
+                    flash($tipoMsg, $msg);
+                }
+            }
             if ($dados['posts_dia_max'] * 2 > 40) {
                 flash('atencao', 'Atenção: com ' . $dados['posts_dia_max'] . ' posts por dia, o portal pode chegar perto do limite de 50 publicações do Instagram em 24 horas.');
             }
-            flash('ok', $portal ? 'Portal salvo.' : 'Portal criado. Agora envie o logo e conecte as redes.');
+            flash('ok', $portal ? 'Portal salvo.' : 'Portal criado. Agora envie o logo, ligue as fontes e conecte as redes.');
             redirecionar(rota('portal', ['id' => $id]));
         } catch (Throwable $e) {
             registrar_log('erro', 'portais', $e->getMessage());
@@ -61,9 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $valores = array_merge($valores, $dados);
+    $valores['fontes_novas'] = post('fontes_novas');
 }
 
-$abas = ['dados' => 'Dados', 'aparencia' => 'Aparência', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes'];
+$abas = ['dados' => 'Dados', 'aparencia' => 'Aparência', 'fontes' => 'Fontes', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes'];
 $abasComErro = array_unique(array_map(fn($c) => $abaDoCampo[$c] ?? 'dados', array_keys($erros)));
 $abaInicial = $abasComErro[0] ?? 'dados';
 $hora = fn(string $k) => substr((string) ($valores[$k] ?? ''), 0, 5);
@@ -71,10 +80,10 @@ $valores['hora_inicio'] = $hora('hora_inicio');
 $valores['hora_fim'] = $hora('hora_fim');
 $titulo_pagina = $portal ? $portal['nome'] : 'Novo portal';
 $estilos_extras = array_merge(
-    ['assets/css/cards-fontes.css', 'assets/css/aparencia.css', 'assets/templates/base.css'],
+    ['assets/css/cards-fontes.css', 'assets/css/aparencia.css', 'assets/css/fontes.css', 'assets/templates/base.css'],
     array_map(fn($t) => "assets/templates/$t.css", array_keys(Cards::TEMPLATES))
 );
-$scripts_extras = ['assets/vendor/html-to-image/html-to-image.js', 'assets/js/cards.js', 'assets/js/aparencia.js'];
+$scripts_extras = ['assets/vendor/html-to-image/html-to-image.js', 'assets/js/cards.js', 'assets/js/aparencia.js', 'assets/js/fontes.js'];
 
 $descricaoTom = [
     'informativo' => 'Sóbrio e direto, sem adjetivos de valor. É o padrão.',
@@ -129,6 +138,8 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
         </div>
 
         <?php require __DIR__ . '/_aparencia.php'; ?>
+
+        <?php require __DIR__ . '/_fontes_portal.php'; ?>
 
         <!-- Agenda -->
         <div class="aba-painel" role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" data-painel="agenda" hidden>
@@ -192,7 +203,9 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
     </div>
 
     <div class="formulario__rodape">
-        <button class="botao botao--primario" type="submit"><?= $portal ? 'Salvar portal' : 'Criar portal' ?></button>
+        <button class="botao botao--primario" type="submit" data-ocupar="Salvando…"><?= $portal ? 'Salvar portal' : 'Criar portal' ?></button>
         <a class="botao" href="<?= e(rota('portais')) ?>">Cancelar</a>
     </div>
 </form>
+
+<?php require __DIR__ . '/_dialogo_resultado.php'; ?>

@@ -39,7 +39,10 @@ rede/
 │   ├── Fontes.php             cadastro de fontes e regras fonte→portal
 │   ├── Coletor.php            lê RSS/HTML, extrai matéria e fotos
 │   ├── Extrator.php           extração de texto e imagens de uma página (DOM)
-│   ├── Pautas.php             criação, deduplicação, estados
+│   ├── Pautas.php             criação, deduplicação, estados, pré-seleção de portais
+│   ├── Url.php                normalização e junção de endereços
+│   ├── Texto.php              título normalizado, Jaccard, termos sem acento
+│   ├── Cron.php               trava (flock), prazo de 45 s, horário da última execução
 │   ├── Ia/
 │   │   ├── Provedor.php       interface comum
 │   │   ├── Anthropic.php
@@ -118,7 +121,7 @@ Regras de todo script de cron:
 
 ## Modo simulado das integrações
 
-`config.php` → `'simular' => ['meta' => true, 'ia' => false, ...]`. Com a chave ligada, a classe de integração não faz a chamada real: lê a resposta de `testes/respostas/{servico}/{operacao}.json` e registra no log. Serve para desenvolver e testar telas sem gastar créditos ou postar de verdade.
+`config.php` → `'simular' => ['meta' => true, 'ia' => false, 'http' => false, ...]` (`http` é o acesso às fontes e fotos; ver `07-fontes-e-coleta.md`). Com a chave ligada, a classe de integração não faz a chamada real: lê a resposta de `testes/respostas/{servico}/{operacao}.json` e registra no log. Serve para desenvolver e testar telas sem gastar créditos ou postar de verdade.
 
 ## Segurança
 
@@ -130,8 +133,8 @@ Regras de todo script de cron:
   - `uploads/.htaccess` desliga a execução de PHP e a listagem de pastas.
   - Nomes de arquivo são sempre gerados pelo sistema.
 - **Fotos baixadas da internet:**
-  - Só por `http` ou `https`, com limite de 10 MB e timeout de 15 segundos.
-  - IPs internos são bloqueados (proteção contra SSRF): 127.0.0.0/8, 10/8, 172.16/12, 192.168/16, 169.254/16 e ::1.
+  - Só por `http` ou `https`, portas 80 e 443, com limite de 12 MB e timeout de 15 segundos.
+  - IPs internos são bloqueados (proteção contra SSRF) em cada endereço e em cada redirecionamento: 127.0.0.0/8, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, ::1, fc00::/7 e fe80::/10. O IP conferido é o que a conexão usa.
   - O conteúdo precisa ser uma imagem válida.
 - **Cabeçalhos do painel:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` e uma `Content-Security-Policy` que só libera scripts, fontes e conexões do próprio painel (mais `data:` e `blob:` em `img-src`, por causa da conversão de cards). Estilos inline ficam liberados (`style-src 'self' 'unsafe-inline'`) porque cada portal pinta seus chips e miniaturas com as próprias cores; scripts inline continuam proibidos.
 

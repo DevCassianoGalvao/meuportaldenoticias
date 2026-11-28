@@ -20,6 +20,7 @@ $PAGINAS = [
     'portais'   => ['Portais', true],
     'portal'    => ['Portal', false],
     'fontes'    => ['Fontes', true],
+    'fonte'     => ['Fonte', false],
     'monitorar' => ['Monitorar', true],
     'ajustes'   => ['Ajustes', true],
 ];
@@ -55,7 +56,7 @@ if (!isset($PAGINAS[$p])) {
 require __DIR__ . '/paginas/_componentes.php';
 
 $titulo_pagina = $PAGINAS[$p][0];
-$navegacao_ativa = $p === 'portal' ? 'portais' : $p;
+$navegacao_ativa = ['portal' => 'portais', 'fonte' => 'fontes'][$p] ?? $p;
 
 ob_start();
 require __DIR__ . '/paginas/' . $p . '.php';

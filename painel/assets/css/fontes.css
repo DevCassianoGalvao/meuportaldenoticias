@@ -1,0 +1,123 @@
+/* Fontes de notícia: tela da rede, aba do portal e página de ajustes. */
+
+.dialogo--largo {
+    width: min(640px, calc(100vw - 32px));
+}
+
+.fonte__endereco {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    margin-top: var(--e1);
+}
+
+.fonte__erro {
+    color: var(--erro);
+}
+
+.fonte__url {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Fontes dentro do cadastro do portal ---------- */
+
+.fontes-lista {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--filete);
+    border-radius: var(--r-painel);
+    background: var(--luz);
+}
+
+.fonte-linha {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.1fr) minmax(200px, 1.4fr) auto;
+    align-items: end;
+    gap: var(--e4);
+    padding: var(--e4);
+    border-bottom: 1px solid var(--filete);
+}
+
+.fonte-linha:last-child {
+    border-bottom: 0;
+}
+
+.fonte-linha__titulo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    align-self: center;
+}
+
+.fonte-linha__acoes {
+    justify-content: flex-end;
+}
+
+.opcao--pequena {
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+    .fonte-linha {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+
+    .fonte-linha__acoes {
+        justify-content: flex-start;
+    }
+}
+
+/* ---------- Teste de fonte ---------- */
+
+.teste {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e3);
+    padding: var(--e4);
+    border: 1px solid var(--filete);
+    border-radius: var(--r-painel);
+    background: var(--luz);
+}
+
+.teste__cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+}
+
+.teste__cabeca h2 {
+    margin: 0;
+    font-size: var(--t-medio);
+}
+
+.teste__lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    margin: var(--e2) 0 0;
+    padding-left: var(--e6);
+}
+
+.teste__lista li::marker {
+    color: var(--grafite-claro);
+}
+
+.teste__lista a {
+    font-family: var(--fonte-noticia);
+    font-weight: 600;
+    color: var(--grafite);
+    text-underline-offset: 3px;
+}
+
+.teste__data {
+    display: block;
+    color: var(--grafite-claro);
+}
