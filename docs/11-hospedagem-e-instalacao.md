@@ -103,7 +103,7 @@ Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra 
 O painel e os sites funcionam atrás da Cloudflare. Para o servidor não aparecer e nada quebrar:
 1. **Coloque o domínio na Cloudflare antes** de apontá-lo para a Napoleon. Assim o IP do servidor nunca fica no histórico de DNS.
 2. Registros do painel e dos sites com a **nuvem laranja** (proxy). Não crie registros com nuvem cinza que apontem para o IP do servidor (`mail`, `ftp`, `cpanel`, `webmail`): eles mostram o IP. Para o e-mail `contato@` dos sites, use o **Email Routing** da Cloudflare, que encaminha para a sua caixa sem passar pelo servidor.
-3. **SSL/TLS:** modo **Completo (estrito)**. O AutoSSL do cPanel dá o certificado que esse modo pede.
+3. **SSL/TLS:** modo **Completo (estrito)**. O servidor precisa de um certificado: use o **certificado de origem da Cloudflare** (SSL/TLS › Servidor de origem › Criar certificado, válido por 15 anos) e instale no cPanel em SSL/TLS › Gerenciar sites SSL. Assim não é preciso tirar o proxy para o AutoSSL validar, o que mostraria o IP do servidor.
 4. **Desligue o Rocket Loader** (Velocidade › Otimização): ele mexe nos scripts do painel.
 5. **Deixe desligados o Bot Fight Mode e o modo "Estou sob ataque"** no domínio do painel: a Meta baixa os cards pelo painel e seria bloqueada. Nos sites, eles também atrapalham a prévia dos links no WhatsApp e no Facebook.
 6. O painel já reconhece o IP real de quem acessa (cabeçalho `CF-Connecting-IP`, aceito só quando a conexão vem de uma faixa da Cloudflare). O bloqueio de login por tentativas continua valendo por pessoa, e não para todo mundo que passa pelo mesmo servidor da Cloudflare.

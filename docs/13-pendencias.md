@@ -4,7 +4,7 @@ O que ainda falta decidir ou confirmar. Atualize esta lista conforme cada item f
 
 | # | Pendência | Bloqueia | Responsável |
 |---|---|---|---|
-| 1 | **Domínio do painel** (ex.: `painel.seudominio.com.br`, com HTTPS) | Fase 5 (o login do Facebook e o download dos cards pela Meta exigem esse endereço) | Dono |
+| 1 | **Domínio do painel:** `meuportaldenoticias.online` (comprado em 28/11/2026), o painel na raiz do domínio. Falta apontar pela Cloudflare para a Napoleon e instalar o certificado (passo a passo em `11`, seção 14) | Fase 5 (o login do Facebook e o download dos cards pela Meta exigem esse endereço com HTTPS) | Dono |
 | 2 | **Comparar as editorias com as do A Voz da Serra.** A lista atual (`database/editorias.sql`) foi montada a partir da estrutura padrão de portal de cidade e das particularidades de Nova Friburgo; o site do jornal ainda não foi analisado | Nada (a lista é editável no painel) | Próxima sessão |
 | 3 | **Provedor de busca de imagens:** implementado o Brave Search (cota grátis mensal; Ajustes › IA › Busca de fotos). Falta criar a chave e testar contra a API real. Trocar de provedor é escrever outra classe em `app/Fotos/` | Busca na Mesa | Dono |
 | 4 | **Preços dos modelos de IA** para o campo `ia_precos` (Claude Haiku 5.5 e Gemini 3.1 Flash-Lite; GPT-6 Luna está com US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída). Conferir os valores atuais na página de cada provedor | Só a estimativa de custo | Fase 4 |

@@ -17,7 +17,7 @@ return [
 
     // Endereço do painel, sem barra no final, com HTTPS. O Instagram baixa os cards por esse endereço
     // e o login do Facebook volta para ele.
-    'url_base' => 'https://painel.SEUDOMINIO.com.br',
+    'url_base' => 'https://meuportaldenoticias.online',
 
     'fuso' => 'America/Sao_Paulo',
 
