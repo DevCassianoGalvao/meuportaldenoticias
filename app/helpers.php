@@ -69,6 +69,16 @@ function url(string $caminho = ''): string
     return base_path() . '/' . ltrim($caminho, '/');
 }
 
+/**
+ * URL de um arquivo do painel (CSS, JS) com a data dele no fim (?v=…). Quando o arquivo muda,
+ * o endereço muda, e o navegador e a Cloudflare deixam de usar a cópia antiga.
+ */
+function url_ativo(string $caminho): string
+{
+    $arq = PASTA_PAINEL . '/' . ltrim($caminho, '/');
+    return url($caminho) . (is_file($arq) ? '?v=' . filemtime($arq) : '');
+}
+
 /** URL absoluta e pública (usada pelo Instagram para baixar o card). */
 function url_publica(string $caminho): string
 {

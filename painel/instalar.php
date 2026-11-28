@@ -125,8 +125,8 @@ $crons = [
 <meta name="robots" content="noindex">
 <title>Instalar, Rede de Portais</title>
 <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/img/icone.svg')) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/css/base.css')) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/css/componentes.css')) ?>">
+<link rel="stylesheet" href="<?= e(url_ativo('assets/css/base.css')) ?>">
+<link rel="stylesheet" href="<?= e(url_ativo('assets/css/componentes.css')) ?>">
 </head>
 <body class="entrada">
 <main class="entrada__caixa entrada__caixa--larga">

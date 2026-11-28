@@ -21,12 +21,12 @@ $contadores = ['mesa' => [$novas, ''], 'monitorar' => [$alertas, 'alerta']];
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($titulo_pagina) ?>, Rede de Portais</title>
 <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/img/icone.svg')) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/css/base.css')) ?>">
-<link rel="stylesheet" href="<?= e(url('assets/css/componentes.css')) ?>">
-<?php foreach ($estilos_extras ?? [] as $css): ?><link rel="stylesheet" href="<?= e(url($css)) ?>">
+<link rel="stylesheet" href="<?= e(url_ativo('assets/css/base.css')) ?>">
+<link rel="stylesheet" href="<?= e(url_ativo('assets/css/componentes.css')) ?>">
+<?php foreach ($estilos_extras ?? [] as $css): ?><link rel="stylesheet" href="<?= e(url_ativo($css)) ?>">
 <?php endforeach; ?>
-<script src="<?= e(url('assets/js/painel.js')) ?>" defer></script>
-<?php foreach ($scripts_extras ?? [] as $js): ?><script src="<?= e(url($js)) ?>" defer></script>
+<script src="<?= e(url_ativo('assets/js/painel.js')) ?>" defer></script>
+<?php foreach ($scripts_extras ?? [] as $js): ?><script src="<?= e(url_ativo($js)) ?>" defer></script>
 <?php endforeach; ?>
 </head>
 <body>
