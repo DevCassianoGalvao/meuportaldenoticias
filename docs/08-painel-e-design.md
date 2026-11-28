@@ -116,7 +116,7 @@ As ações têm o mesmo nome do começo ao fim do fluxo.
 
 ## Telas
 
-1. **Entrar:** e-mail e senha. Mensagem de bloqueio temporário depois de 5 tentativas.
+1. **Entrar:** e-mail e senha, numa caixa centralizada sobre o fundo Vidro. Mensagem de bloqueio temporário depois de 5 tentativas.
 2. **Mesa** (tela inicial):
    - **Fila:** abas Novas, Em revisão e Com erro, mais filtro por editoria e fonte. Cada item mostra o título (Bitter), a fonte, o tempo, o aviso "parece repetida" e a etiqueta "sensível".
    - **Pauta aberta:**

@@ -18,15 +18,18 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
 ---
 
 ## Fase 1 — Fundação, painel e portais
-- [ ] `app/bootstrap.php` com autoload, `Db`, helpers, `Auth` e cabeçalhos de segurança
-- [ ] `painel/instalar.php` completo (checagens, tabelas, editorias, usuário, trava)
-- [ ] `.htaccess` de `storage/` e de `painel/uploads/` bloqueando execução e listagem
-- [ ] Login e saída, com limite de tentativas
-- [ ] Layout do painel com o sistema visual de `08` (navegação, tipografia, cores, componentes: botões, campos, abas, tabelas, gaveta, avisos, etiquetas de estado)
-- [ ] Portais: lista, novo, editar (abas Dados, Agenda, Redação e Redes só com os campos, sem conexão ainda), duplicar, arquivar, restaurar, excluir com confirmação digitada
-- [ ] Ajustes: IA (campos, sem chamada), E-mail (campos), Meta (campos), Editorias (CRUD), Senha, Registro (logs)
-- [ ] Tudo funcionando em 360 px e no teclado
+- [x] `app/bootstrap.php` com autoload, `Db`, helpers, `Auth` e cabeçalhos de segurança
+- [x] `painel/instalar.php` completo (checagens, tabelas, editorias, usuário, trava)
+- [x] `.htaccess` de `storage/` e de `painel/uploads/` bloqueando execução e listagem
+- [x] Login e saída, com limite de tentativas
+- [x] Layout do painel com o sistema visual de `08` (navegação, tipografia, cores, componentes: botões, campos, abas, tabelas, gaveta, avisos, etiquetas de estado)
+- [x] Portais: lista, novo, editar (abas Dados, Agenda, Redação e Redes só com os campos, sem conexão ainda), duplicar, arquivar, restaurar, excluir com confirmação digitada
+  - Nota: cores e logo ficam na aba Dados nesta fase. A aba Aparência completa (templates e tipografias) entra na fase 2.
+- [x] Ajustes: IA (campos, sem chamada), E-mail (campos), Meta (campos), Editorias (CRUD), Senha, Registro (logs)
+- [x] Tudo funcionando em 360 px e no teclado
 - **Critério:** criar 3 portais, duplicar 1, arquivar e excluir outro, sem nenhum erro no log do PHP e com MySQL real.
+  - Verificado em servidor local com SQLite (schema convertido): fluxo completo, validações, CSRF, escape de HTML, upload de logo e conferência visual em 1280 e 360 px, sem erros no PHP nem no console. A navegação só por teclado (setas nas abas, foco visível) foi implementada, mas não testada à mão.
+  - **Falta:** rodar o instalador e repetir o fluxo num MySQL real (a Napoleon). O instalador só foi testado até a tela de checagens e a divisão do SQL (19 comandos no schema).
 
 ## Fase 2 — Templates de card
 - [ ] Tipografias do título e de apoio em `painel/assets/fontes/`, com licenças

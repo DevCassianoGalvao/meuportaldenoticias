@@ -35,4 +35,8 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
 
 ## Estado atual
 
-Especificação completa, estrutura do banco e núcleo inicial (`app/Db.php`, `app/helpers.php`, `app/bootstrap.php`). A construção segue as fases de `docs/12-fases-e-criterios.md`.
+- **Fase 1 pronta (falta validar num MySQL real):** instalador, login, painel com o visual definido em `docs/08`, cadastro de portais (criar, editar, duplicar, arquivar, restaurar e excluir) e Ajustes (IA, E-mail, Meta, Editorias, Senha e Registro).
+- As integrações (IA, Meta, Brevo) ainda não fazem chamadas reais. Os ajustes só guardam os dados, com as chaves criptografadas.
+- Próxima: fase 2, templates de card e conversão em JPEG (`docs/05`).
+
+Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.

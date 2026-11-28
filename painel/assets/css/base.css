@@ -1,0 +1,176 @@
+/* Base do painel: fontes, tokens de design, reset e tipografia. Sistema visual: docs/08-painel-e-design.md */
+
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../fontes/SourceSans3-Variavel.ttf") format("truetype");
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Bitter";
+    src: url("../fontes/Bitter-Variavel.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* Cores */
+    --vidro: #E4E8EB;
+    --luz: #F9FAFB;
+    --grafite: #1E252B;
+    --grafite-claro: #5A6670;
+    --filete: #C7CED4;
+    --lapis: #0A7EA8;
+    --lapis-texto: #07688B;
+    --lapis-fundo: #DCEEF5;
+    --ok: #2D7A4E;
+    --ok-fundo: #DDF0E5;
+    --atencao: #8F5400;
+    --atencao-fundo: #FBEBCF;
+    --erro: #BE3A2F;
+    --erro-fundo: #F9DEDA;
+
+    /* Tipografia */
+    --fonte-ui: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --fonte-noticia: "Bitter", Georgia, serif;
+    --t-pequeno: 0.8rem;
+    --t-base: 1rem;
+    --t-medio: 1.25rem;
+    --t-grande: 1.5625rem;
+    --t-titulo: 1.953rem;
+
+    /* Espaço (base de 4 px) */
+    --e1: 4px;
+    --e2: 8px;
+    --e3: 12px;
+    --e4: 16px;
+    --e6: 24px;
+    --e8: 32px;
+
+    /* Raios com hierarquia */
+    --r-card: 2px;
+    --r-campo: 4px;
+    --r-painel: 8px;
+
+    --sombra-copia: 0 1px 0 rgb(30 37 43 / .06), 0 8px 18px -10px rgb(30 37 43 / .35);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--vidro);
+    color: var(--grafite);
+    font-family: var(--fonte-ui);
+    font-size: var(--t-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+pre {
+    margin: 0;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+h1 { font-size: var(--t-grande); }
+h2 { font-size: var(--t-medio); }
+h3 { font-size: var(--t-base); }
+
+a {
+    color: var(--lapis-texto);
+    text-underline-offset: 2px;
+}
+
+a:hover {
+    color: var(--grafite);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+small {
+    font-size: var(--t-pequeno);
+}
+
+code,
+pre {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: 0.875em;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--lapis);
+    outline-offset: 2px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Conteúdo jornalístico (títulos de pautas e versões) */
+.titulo-noticia {
+    font-family: var(--fonte-noticia);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.ajuda {
+    color: var(--grafite-claro);
+}
+
+.numeros {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

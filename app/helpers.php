@@ -334,3 +334,60 @@ function copiar_pasta_upload(string $origemRel, string $destinoRel): void
         }
     }
 }
+
+/* ---------- Painel: rotas, login e cabeçalhos ---------- */
+
+/** URL de uma página do painel: rota('portal', ['id' => 3]) */
+function rota(string $pagina, array $params = []): string
+{
+    return url('index.php?' . http_build_query(['p' => $pagina] + $params));
+}
+
+function exigir_login(): void
+{
+    if (Auth::usuario() === null) {
+        redirecionar(rota('entrar'));
+    }
+}
+
+function cabecalhos_seguranca(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    // Estilos inline liberados porque cada portal pinta seus chips e cards com as próprias cores.
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; "
+        . "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
+        . "frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+}
+
+function tempo_relativo(?string $data): string
+{
+    if (!$data) {
+        return 'nunca';
+    }
+    $dif = time() - (strtotime($data) ?: time());
+    if ($dif < 60) {
+        return 'agora há pouco';
+    }
+    if ($dif < 3600) {
+        return 'há ' . intdiv($dif, 60) . ' min';
+    }
+    if ($dif < 86400) {
+        return 'há ' . intdiv($dif, 3600) . ' h';
+    }
+    return 'há ' . intdiv($dif, 86400) . ' d';
+}
+
+function marcado(mixed $v): string
+{
+    return $v ? ' checked' : '';
+}
+
+function escolhido(mixed $a, mixed $b): string
+{
+    return (string) $a === (string) $b ? ' selected' : '';
+}

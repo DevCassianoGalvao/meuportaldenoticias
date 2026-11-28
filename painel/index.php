@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Roteador do painel: index.php?p=NOME carrega paginas/NOME.php (lista branca).
+ * Cada página trata o próprio POST no topo, define $titulo_pagina e escreve o conteúdo (capturado e colocado no layout).
+ */
+
+require __DIR__ . '/../app/bootstrap.php';
+cabecalhos_seguranca();
+
+if (!is_file(PASTA_STORAGE . '/instalado.lock')) {
+    redirecionar(url('instalar.php'));
+}
+
+// nome da página => [título, aparece na navegação]
+$PAGINAS = [
+    'mesa'      => ['Mesa', true],
+    'agenda'    => ['Agenda', true],
+    'portais'   => ['Portais', true],
+    'portal'    => ['Portal', false],
+    'fontes'    => ['Fontes', true],
+    'monitorar' => ['Monitorar', true],
+    'ajustes'   => ['Ajustes', true],
+];
+
+$p = $_GET['p'] ?? 'mesa';
+$p = is_string($p) ? $p : 'mesa';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_validar();
+}
+
+if ($p === 'sair') {
+    Auth::sair();
+    redirecionar(rota('entrar'));
+}
+
+if ($p === 'entrar') {
+    if (Auth::usuario() !== null) {
+        redirecionar(rota('mesa'));
+    }
+    require __DIR__ . '/paginas/entrar.php';
+    exit;
+}
+
+exigir_login();
+
+if (!isset($PAGINAS[$p])) {
+    http_response_code(404);
+    $p = 'mesa';
+    flash('erro', 'Essa página não existe.');
+}
+
+require __DIR__ . '/paginas/_componentes.php';
+
+$titulo_pagina = $PAGINAS[$p][0];
+$navegacao_ativa = $p === 'portal' ? 'portais' : $p;
+
+ob_start();
+require __DIR__ . '/paginas/' . $p . '.php';
+$conteudo = ob_get_clean();
+
+require __DIR__ . '/paginas/_layout.php';

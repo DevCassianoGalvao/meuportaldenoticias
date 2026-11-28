@@ -132,7 +132,7 @@ Regras de todo script de cron:
   - Só por `http` ou `https`, com limite de 10 MB e timeout de 15 segundos.
   - IPs internos são bloqueados (proteção contra SSRF): 127.0.0.0/8, 10/8, 172.16/12, 192.168/16, 169.254/16 e ::1.
   - O conteúdo precisa ser uma imagem válida.
-- **Cabeçalhos do painel:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` e uma `Content-Security-Policy` que só libera os próprios arquivos (mais `data:` e `blob:` em `img-src`, por causa da conversão de cards).
+- **Cabeçalhos do painel:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin` e uma `Content-Security-Policy` que só libera scripts, fontes e conexões do próprio painel (mais `data:` e `blob:` em `img-src`, por causa da conversão de cards). Estilos inline ficam liberados (`style-src 'self' 'unsafe-inline'`) porque cada portal pinta seus chips e miniaturas com as próprias cores; scripts inline continuam proibidos.
 
 ## Padrões de código
 
