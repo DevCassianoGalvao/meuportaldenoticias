@@ -68,7 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 cfg_salvar('brevo_remetente_nome', post('brevo_remetente_nome', 'Rede de Portais'));
                 cfg_salvar('alerta_email_destino', $dest);
                 cfg_salvar('alerta_resumo_diario', (string) post_bool('alerta_resumo_diario'));
+                cfg_salvar('alerta_pautas_esperando', (string) post_bool('alerta_pautas_esperando'));
                 flash('ok', 'Ajustes de e-mail salvos.');
+                break;
+
+            case 'email_teste':
+                $aba = 'email';
+                Email::enviar('E-mail de teste', "Se você está lendo isto, os alertas da Rede de Portais estão chegando.\nNada mais a fazer.");
+                flash('ok', 'E-mail de teste enviado para ' . cfg('alerta_email_destino', 'cassianogalvao2020@gmail.com') . '. Confira a caixa de entrada e o spam.');
                 break;
 
             case 'salvar_meta':
@@ -251,8 +258,15 @@ $scripts_extras = ['assets/js/ajustes.js'];
                     </div>
                 </div>
                 <?= opcao('alerta_resumo_diario', 'Receber um resumo do dia às 21h', ['alerta_resumo_diario' => cfg('alerta_resumo_diario', '1')], 'Posts por portal, alcance e erros.') ?>
+                <?= opcao('alerta_pautas_esperando', 'Avisar quando houver pautas esperando', ['alerta_pautas_esperando' => cfg('alerta_pautas_esperando', '1')], 'No máximo a cada 3 horas, das 7h às 22h.') ?>
+                <p class="campo__ajuda">Os alertas saem no máximo 20 por dia. Depois disso, ficam só no painel, em Monitorar.</p>
             </div>
             <div class="formulario__rodape"><button class="botao botao--primario" type="submit">Salvar ajustes de e-mail</button></div>
+        </form>
+        <form method="post" class="painel__corpo">
+            <?= csrf_campo() ?><input type="hidden" name="acao" value="email_teste">
+            <button class="botao" type="submit" data-ocupar="Enviando…">Enviar e-mail de teste</button>
+            <span class="ajuda">Usa os dados salvos acima.</span>
         </form>
     </div>
 

@@ -37,8 +37,19 @@ final class Simulado
             'fb_permalink' => ['permalink_url' => 'https://www.facebook.com/200/posts/' . $id],
             'fb_recentes' => ['data' => []],
             'comentario' => ['id' => 'K' . $id],
+            'metricas_ig' => ['data' => array_map(fn($n) => ['name' => $n, 'values' => [['value' => self::numero($caminho . $n, $n === 'reach' || $n === 'views' ? 4000 : 120)]]], explode(',', (string) ($params['metric'] ?? '')))],
+            'metricas_fb' => ['reactions' => ['summary' => ['total_count' => self::numero($caminho . 'r', 150)]], 'comments' => ['summary' => ['total_count' => self::numero($caminho . 'c', 30)]], 'shares' => ['count' => self::numero($caminho . 's', 20)]],
+            'metricas_fb_alcance' => ['data' => [['name' => 'post_impressions_unique', 'values' => [['value' => self::numero($caminho . 'a', 5000)]]]]],
+            'seguidores' => ['followers_count' => 8000 + self::numero($caminho . date('Y-m-d'), 400)],
             default => ['id' => $id],
         };
+    }
+
+    /** Número estável para o mesmo post, que cresce com o tempo (para os gráficos parecerem reais). */
+    private static function numero(string $semente, int $escala): int
+    {
+        $base = hexdec(substr(md5($semente), 0, 6)) % max(1, $escala);
+        return (int) ($base + $escala * 0.2);
     }
 
     /** Três Páginas, a última sem Instagram comercial ligado. */

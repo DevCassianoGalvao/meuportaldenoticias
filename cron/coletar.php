@@ -14,6 +14,7 @@ $inicio = microtime(true);
 try {
     $r = Coletor::executar(Cron::prazo());
     Cron::marcarExecucao('coletar');
+    Alertas::conferirAgendador();
     if ($r['pautas'] > 0 || $r['erros'] > 0) {
         registrar_log(
             $r['erros'] > 0 ? 'aviso' : 'info',

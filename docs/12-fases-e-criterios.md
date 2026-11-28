@@ -94,12 +94,14 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** o critério real, que depende do domínio com HTTPS e das contas da Meta (pendências 1 e 8).
 
 ## Fase 6 — Monitoramento e alertas
-- [ ] `cron/metricas.php` e `Meta\Metricas` (posts e contas)
-- [ ] Tela Monitorar completa (placar, gráficos, melhores posts, editorias, saúde)
-- [ ] `Email` (Brevo), e-mail de teste
-- [ ] `Alertas` com todas as regras, anti-repetição e teto diário
-- [ ] Resumo diário e aviso de pautas esperando
+- [x] `cron/metricas.php` e `Meta\Metricas` (posts e contas)
+- [x] Tela Monitorar completa (placar, gráficos, melhores posts, editorias, saúde)
+- [x] `Email` (Brevo), e-mail de teste
+- [x] `Alertas` com todas as regras, anti-repetição e teto diário
+- [x] Resumo diário e aviso de pautas esperando
 - **Critério:** forçar cada tipo de alerta em ambiente de teste e receber exatamente um e-mail por ocorrência.
+  - Verificado com o Brevo simulado (os e-mails vão para `storage/logs/emails-simulados.log`): conexão perdida (repetida não reabre), publicação agrupada por janela de 30 minutos (só sai quando a janela fecha), fonte, agendador parado, IA 80% e 100%, limite do Instagram e pautas esperando. Primeira rodada: 8 alertas, 8 e-mails; segunda rodada: 0. O teto de 20 por dia segurou o 21º. O resumo das 21h segue a mesma regra (uma chave por dia).
+  - **Falta:** receber os e-mails reais, com a chave do Brevo e o remetente verificado (pendência 9).
 
 ## Fase 7 — Site dos portais
 - [ ] Roteamento por domínio, rotas, tema base com os tokens do portal

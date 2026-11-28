@@ -1,0 +1,76 @@
+/* Monitorar: placar, gráficos em SVG e saúde do sistema. Uma cor por série (lápis), grade discreta. */
+
+.bloco { padding: var(--e6); margin-bottom: var(--e4); }
+.bloco__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.bloco__titulo { margin: 0 0 var(--e2); font-size: var(--t-medio); }
+.bloco__ajuda { margin: 0 0 var(--e3); }
+
+.placar th[data-ordem] { cursor: pointer; user-select: none; }
+.placar th[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.7em; }
+.placar th[aria-sort="descending"]::after { content: " ▼"; font-size: 0.7em; }
+.placar__fraco { background: var(--atencao-fundo); color: var(--atencao); font-weight: 700; }
+
+.mini { display: block; width: 120px; height: 28px; overflow: visible; }
+.mini polyline { fill: none; stroke: var(--lapis); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mini circle { fill: var(--lapis); }
+
+.grafico-caixa { position: relative; }
+.grafico { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--fonte-ui); }
+.grafico__grade { stroke: var(--filete); stroke-width: 1; }
+.grafico__eixo { fill: var(--grafite-claro); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grafico__serie { fill: none; stroke: var(--lapis); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico__ponto, .grafico__marca { fill: var(--lapis); stroke: var(--luz); stroke-width: 2; }
+.grafico__mira { stroke: var(--grafite-claro); stroke-width: 1; stroke-dasharray: 3 3; }
+.grafico__alvo { fill: transparent; cursor: crosshair; }
+.grafico__barra path { fill: var(--lapis); }
+.grafico__barra:hover path { fill: var(--lapis-texto); }
+.grafico__rotulo { fill: var(--grafite); font-size: 13px; }
+.grafico__valor { fill: var(--grafite); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.dica {
+    position: absolute; z-index: 2; padding: 6px 10px; border-radius: var(--r-campo);
+    background: var(--grafite); color: #FFFFFF; font-size: var(--t-pequeno); line-height: 1.3;
+    white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 10px));
+}
+.dica strong { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+.tabela-dados { margin-top: var(--e3); }
+.tabela-dados summary { cursor: pointer; color: var(--lapis-texto); font-weight: 600; }
+.tabela-dados .tabela { max-width: 320px; margin-top: var(--e2); }
+
+.monitor-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--e4); }
+.monitor-duas .bloco { margin-bottom: var(--e4); }
+
+.melhores { display: flex; flex-direction: column; gap: var(--e3); margin: 0; padding: 0; list-style: none; }
+.melhores__item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--e3); align-items: start; padding-bottom: var(--e3); border-bottom: 1px solid var(--filete); }
+.melhores__item img, .melhores__sem { width: 48px; height: 60px; border-radius: var(--r-card); object-fit: cover; background: var(--vidro); box-shadow: var(--sombra-copia); }
+.melhores__titulo { margin: 0; font-family: var(--fonte-noticia); font-weight: 600; line-height: 1.3; }
+.melhores__titulo a { color: var(--grafite); }
+.melhores__item p { margin: 2px 0 0; }
+.melhores__numeros { font-size: var(--t-pequeno); font-variant-numeric: tabular-nums; }
+
+.saude__grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--e6) var(--e8); }
+.saude__sub { margin: var(--e4) 0 var(--e2); font-size: var(--t-base); }
+.saude__lista { display: flex; flex-direction: column; gap: var(--e2); margin: 0; padding: 0; list-style: none; }
+.saude__alerta { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); padding: var(--e2) var(--e3); border-left: 4px solid var(--erro); border-radius: var(--r-campo); background: var(--erro-fundo); }
+
+.medidor { display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--lapis) var(--uso), var(--vidro) var(--uso)); vertical-align: middle; box-shadow: inset 0 0 0 1px var(--filete); }
+.medidor--largo { display: block; width: 100%; max-width: 320px; margin-bottom: var(--e3); }
+.tabela--compacta td, .tabela--compacta th { padding: 4px 8px; font-size: 0.9rem; }
+
+@media (max-width: 760px) {
+    .bloco { padding: var(--e4); }
+    .monitor-duas { grid-template-columns: 1fr; }
+}
+
+svg[hidden], .grafico [hidden] { display: none; }
+
+.barras { display: flex; flex-direction: column; gap: var(--e2); margin: 0 0 var(--e3); padding: 0; list-style: none; }
+.barras__linha { display: grid; grid-template-columns: minmax(90px, 32%) minmax(0, 1fr); align-items: center; gap: var(--e3); }
+.barras__rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barras__trilho { display: flex; align-items: center; gap: var(--e2); min-width: 0; }
+.barras__barra { flex: none; height: 18px; max-width: calc(100% - 64px); border-radius: 0 4px 4px 0; background: var(--lapis); }
+.barras__linha:hover .barras__barra { background: var(--lapis-texto); }
+.barras__valor { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.monitor-duas { align-items: start; }
+.monitor-duas > .bloco { margin-top: 0; }

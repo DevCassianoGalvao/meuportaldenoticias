@@ -31,6 +31,10 @@ Alcance médio por post em cada editoria, num gráfico de barras ordenado. Ajuda
 - **Cron:** horário da última execução de cada script, guardado em `configuracoes` (`cron_ultimo_{nome}`). Se `publicar` passar de 10 minutos sem rodar, ou `coletar` passar de 20 minutos, aparece o aviso "O agendador parou".
 - **IA no mês:** custo estimado em US$ e em tokens, por provedor e por tarefa, contra o teto configurado.
 
+Implementação: `app/Monitor.php` (consultas), `painel/paginas/monitorar.php`, `_graficos.php` (linha e minigráficos em SVG; barras em HTML para o texto não encolher) e `assets/js/monitorar.js` (ordenar o placar, trocar a série e mostrar o valor do dia ao passar o mouse). Cada gráfico mostra uma série só, na cor lápis, e a linha diária tem a tabela com os números logo abaixo.
+
+**Envio:** os alertas são gravados na hora e enviados pelo `cron/publicar.php` (a cada minuto) e pelo `cron/metricas.php`. "Pautas esperando" e "Resumo do dia" não ficam abertos no painel: são registrados já resolvidos, uma vez por chave. A métrica de alcance do Facebook usa `post_impressions_unique`; se a Meta recusar uma métrica, o aviso vai para o log uma vez por dia.
+
 Gráficos em SVG desenhado pelo próprio painel, sem biblioteca externa. Seguem as cores de `08-painel-e-design.md`. Na hora de construir, use a skill de visualização de dados, se estiver disponível.
 
 ## E-mails de alerta (Brevo)

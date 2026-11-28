@@ -36,6 +36,9 @@ try {
         Meta\Publicador::comentar($u);
     }
     Cron::marcarExecucao('publicar');
+    // alertas novos (falha de publicação, conexão) saem em até um minuto
+    Alertas::conferirAgendador();
+    Alertas::enviarPendentes();
     if ($feitas) {
         registrar_log('info', 'cron:publicar', $feitas . ' publicação(ões) processada(s).');
     }

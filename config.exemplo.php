@@ -29,7 +29,7 @@ return [
     'debug' => false,
 
     // Modo simulado das integrações (docs/01-arquitetura.md). true = não chama o serviço real.
-    'simular' => [
+    'simular' => [  // brevo: grava os e-mails em storage/logs/emails-simulados.log
         'meta'   => false,
         'ia'     => false,
         'brevo'  => false,
