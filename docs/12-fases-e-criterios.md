@@ -104,13 +104,15 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** receber os e-mails reais, com a chave do Brevo e o remetente verificado (pendência 9).
 
 ## Fase 7 — Site dos portais
-- [ ] Roteamento por domínio, rotas, tema base com os tokens do portal
-- [ ] Capa, editoria, matéria, busca, páginas institucionais
-- [ ] SEO (metatags, OG 1200×630, JSON-LD, sitemaps, RSS, robots)
-- [ ] Anúncios (imagem e código), cliques e impressões
-- [ ] Cache e contador de visitas
-- [ ] Aba Site no portal e link na legenda
+- [x] Roteamento por domínio, rotas, tema base com os tokens do portal
+- [x] Capa, editoria, matéria, busca, páginas institucionais
+- [x] SEO (metatags, OG 1200×630, JSON-LD, sitemaps, RSS, robots)
+- [x] Anúncios (imagem e código), cliques e impressões
+- [x] Cache e contador de visitas
+- [x] Aba Site no portal e link na legenda
 - **Critério:** um portal com domínio real no ar, validado pelo teste de resultados avançados do Google, sitemap aceito no Search Console e PageSpeed mobile acima de 85.
+  - Verificado num servidor local: todas as rotas (capa, editoria com paginação, matéria, busca, páginas, RSS e os dois sitemaps, válidos como XML), 404 para domínio desconhecido, 301 de `www.` e de editoria trocada, cache de 2 minutos (apagado ao publicar), pixel de visita que ignora robôs, impressões e cliques de anúncio, imagem de compartilhamento 1200×630 e o visual no Chrome (computador e celular). A capa tem 12 KB de HTML, 10 KB de CSS e 28 KB da fonte do título, sem contar as fotos.
+  - **Falta:** o critério real, com domínio no ar (teste de resultados avançados, Search Console e PageSpeed).
 
 ## Fase 8 — Teste geral
 - [ ] Revisão de segurança (CSRF, XSS, SQL, uploads, SSRF, permissões de pasta)

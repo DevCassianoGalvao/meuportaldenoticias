@@ -130,6 +130,29 @@ final class Portais
         if (!$d['postar_ig_feed'] && !$d['postar_ig_story'] && !$d['postar_fb']) {
             $erros['postar_ig_feed'] = 'Deixe pelo menos uma rede ligada.';
         }
+        // site (opcional)
+        $d['tem_site'] = post_bool('tem_site');
+        $dom = strtolower(trim(post('dominio')));
+        $dom = preg_replace('#^https?://#', '', $dom) ?? $dom;
+        $dom = rtrim(preg_replace('#^www\.#', '', $dom) ?? $dom, '/');
+        $d['dominio'] = $dom !== '' ? $dom : null;
+        $d['site_slogan'] = mb_substr(post('site_slogan'), 0, 160) ?: null;
+        $d['adsense_cliente'] = post('adsense_cliente') ?: null;
+        $d['analytics_id'] = strtoupper(post('analytics_id')) ?: null;
+        if ($d['dominio'] !== null && !preg_match('/^(?=.{4,190}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $d['dominio'])) {
+            $erros['dominio'] = 'Escreva só o domínio, como friburgoagora.com.br.';
+        } elseif ($d['dominio'] !== null && Db::val('SELECT 1 FROM portais WHERE dominio = ? AND id <> ?', [$d['dominio'], (int) $idAtual])) {
+            $erros['dominio'] = 'Esse domínio já está em outro portal.';
+        }
+        if ($d['tem_site'] && $d['dominio'] === null) {
+            $erros['dominio'] = 'Para ligar o site, informe o domínio.';
+        }
+        if ($d['adsense_cliente'] !== null && !preg_match('/^ca-pub-\d{6,20}$/', $d['adsense_cliente'])) {
+            $erros['adsense_cliente'] = 'O código do AdSense tem o formato ca-pub-1234567890123456.';
+        }
+        if ($d['analytics_id'] !== null && !preg_match('/^G-[A-Z0-9]{4,15}$/', $d['analytics_id'])) {
+            $erros['analytics_id'] = 'O ID do Google Analytics tem o formato G-XXXXXXX.';
+        }
         $d['hora_inicio'] .= ':00';
         $d['hora_fim'] .= ':00';
         return [$d, $erros];

@@ -21,6 +21,8 @@ $PAGINAS = [
     'portal'    => ['Portal', false],
     'fontes'    => ['Fontes', true],
     'fonte'     => ['Fonte', false],
+    'site-paginas'  => ['Páginas do site', false],
+    'site-anuncios' => ['Anúncios', false],
     'monitorar' => ['Monitorar', true],
     'ajustes'   => ['Ajustes', true],
 ];
@@ -73,7 +75,7 @@ if (!isset($PAGINAS[$p])) {
 require __DIR__ . '/paginas/_componentes.php';
 
 $titulo_pagina = $PAGINAS[$p][0];
-$navegacao_ativa = ['portal' => 'portais', 'fonte' => 'fontes'][$p] ?? $p;
+$navegacao_ativa = ['portal' => 'portais', 'fonte' => 'fontes', 'site-paginas' => 'portais', 'site-anuncios' => 'portais'][$p] ?? $p;
 
 ob_start();
 require __DIR__ . '/paginas/' . $p . '.php';

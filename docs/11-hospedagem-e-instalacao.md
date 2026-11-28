@@ -26,7 +26,7 @@ Escolha um dos dois caminhos.
 cPanel › **Selecionar versão do PHP** (ou MultiPHP INI Editor), para o painel:
 - PHP 8.1 ou superior;
 - extensões: `pdo_mysql`, `curl`, `gd`, `mbstring`, `openssl`, `dom`, `simplexml`, `fileinfo`, `iconv` e `intl`;
-- `upload_max_filesize = 12M`, `post_max_size = 16M`, `memory_limit = 256M` e `max_execution_time = 60`.
+- `upload_max_filesize = 12M`, `post_max_size = 16M`, `memory_limit = 256M` e `max_execution_time = 180` (gerar as versões de 10 portais com a IA pode levar mais de um minuto).
 
 ## 5. Configuração
 1. Em `/home/USUARIO/rede/`, copie `config.exemplo.php` para `config.php`.

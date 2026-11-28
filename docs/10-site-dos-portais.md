@@ -2,6 +2,15 @@
 
 Pronto desde o início, mas só ativado nos portais com `tem_site = 1` e `dominio` preenchido. Todos os sites são servidos pelo mesmo código em `rede/site/`.
 
+## Implementação
+
+- `site/index.php` (rotas), `site/tema/partes.php` (páginas), `site/tema/site.css` e `site.js` (só o menu e "Copiar link"), `app/Site/Site.php` (consultas, cache, imagem de compartilhamento, páginas-padrão).
+- **Tema:** cada portal pinta o mesmo tema com as cores dele e com a fonte de título dos cards, servida pelo próprio site em `/fonte/{arquivo}.woff` (mesma origem, sem depender do painel). Texto corrido numa serifa do sistema, que lê bem e não pesa. As cores de texto são escolhidas por contraste (4,5:1) a partir das cores do portal.
+- **Fotos e imagem de compartilhamento** vêm do endereço público do painel (`url_base`). A imagem 1200×630 é gerada na primeira visita à matéria e guardada em `uploads/og/`.
+- **Anúncios:** as impressões são contadas pelo mesmo pixel da visita (`/v.gif?m=…&a=ids`), por isso continuam certas com a página em cache.
+- **Painel:** Portais › Editar › **Site** (ligar, domínio, frase, AdSense e Analytics), com as telas "Páginas do site" e "Anúncios". Ao ligar o site, as quatro páginas-padrão são criadas.
+- A versão vai para o site quando a primeira rede dela é publicada (`Meta\Publicador`), o que também apaga o cache do portal.
+
 ## Como o domínio chega ao portal
 
 - No cPanel, cada domínio de portal é adicionado (Domínios › Criar domínio) com raiz em `/home/USUARIO/rede/site`, e o AutoSSL gera o certificado.

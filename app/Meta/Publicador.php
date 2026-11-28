@@ -302,7 +302,9 @@ final class Publicador
             'comentario_status' => $comentario,
         ], 'id = ?', [(int) $u['id']]);
         // o site sai junto com a primeira publicação da versão
-        \Db::exec('UPDATE versoes SET site_publicada_em = ? WHERE id = ? AND site_publicada_em IS NULL AND titulo_site IS NOT NULL', [agora(), (int) $u['versao_id']]);
+        if (\Db::exec('UPDATE versoes SET site_publicada_em = ? WHERE id = ? AND site_publicada_em IS NULL AND slug IS NOT NULL', [agora(), (int) $u['versao_id']])) {
+            \Site\Site::limparCache((int) $u['portal_id']);
+        }
         registrar_log('info', 'meta', 'Publicado: ' . $u['rede'] . ' (versão ' . $u['versao_id'] . ')' . ($link ? ' ' . $link : ''), (int) $u['portal_id']);
     }
 

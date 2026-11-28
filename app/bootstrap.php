@@ -43,7 +43,8 @@ spl_autoload_register(static function (string $classe): void {
 require PASTA_APP . '/helpers.php';
 require PASTA_APP . '/Db.php';
 
-if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
+// o site público dos portais não usa sessão (define SEM_SESSAO antes de carregar)
+if (PHP_SAPI !== 'cli' && !defined('SEM_SESSAO') && session_status() === PHP_SESSION_NONE) {
     session_name('rede_painel');
     session_set_cookie_params([
         'lifetime' => 0,

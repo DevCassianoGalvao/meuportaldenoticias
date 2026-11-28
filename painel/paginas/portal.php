@@ -21,6 +21,7 @@ $abaDoCampo = [
     'tom_voz' => 'redacao', 'instrucoes_ia' => 'redacao', 'assinatura_legenda' => 'redacao',
     'postar_ig_feed' => 'redes', 'postar_ig_story' => 'redes', 'postar_fb' => 'redes', 'meta_pagina' => 'redes',
     'fontes_novas' => 'fontes',
+    'dominio' => 'site', 'site_slogan' => 'site', 'adsense_cliente' => 'site', 'analytics_id' => 'site',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -50,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif ($portal && post_bool('remover_' . $campoLogo)) {
                     Portais::removerLogo($id, $campoLogo);
                 }
+            }
+            if ($dados['tem_site']) {
+                Site\Site::criarPaginasPadrao(Portais::obter($id));
+                Site\Site::limparCache($id);
             }
             // Meta: testar, desligar ou ligar a Página escolhida
             $metaAcao = post('meta_acao');
@@ -89,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valores['fontes_novas'] = post('fontes_novas');
 }
 
-$abas = ['dados' => 'Dados', 'aparencia' => 'Aparência', 'fontes' => 'Fontes', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes'];
+$abas = ['dados' => 'Dados', 'aparencia' => 'Aparência', 'fontes' => 'Fontes', 'agenda' => 'Agenda', 'redacao' => 'Redação', 'redes' => 'Redes', 'site' => 'Site'];
 $abasComErro = array_unique(array_map(fn($c) => $abaDoCampo[$c] ?? 'dados', array_keys($erros)));
 $abaInicial = $abasComErro[0] ?? 'dados';
 $hora = fn(string $k) => substr((string) ($valores[$k] ?? ''), 0, 5);
@@ -240,6 +245,28 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
                             <button class="botao botao--pequeno botao--perigo" type="submit" name="meta_acao" value="desligar">Desligar a Página deste portal</button>
                         </div>
                     <?php endif; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+        <!-- Site -->
+        <div class="aba-painel" role="tabpanel" id="painel-site" aria-labelledby="aba-site" data-painel="site" hidden>
+            <div class="formulario">
+                <?= opcao('tem_site', 'Este portal tem site', $valores, 'As notícias aprovadas também saem no site, no mesmo horário do feed do Instagram, e a legenda ganha o "Leia mais" com o link.') ?>
+                <div class="grade-campos">
+                    <?= campo('dominio', 'Domínio', $valores, $erros, ['maxlength' => 190, 'placeholder' => 'friburgoagora.com.br',
+                        'ajuda' => 'Sem https e sem www. No cPanel, crie o domínio com a raiz na pasta site/ da rede (docs/11).']) ?>
+                    <?= campo('site_slogan', 'Frase do site', $valores, $erros, ['maxlength' => 160, 'placeholder' => 'As notícias de Nova Friburgo']) ?>
+                    <?= campo('adsense_cliente', 'Google AdSense', $valores, $erros, ['maxlength' => 40, 'placeholder' => 'ca-pub-…', 'ajuda' => 'Opcional. Só o código do cliente.']) ?>
+                    <?= campo('analytics_id', 'Google Analytics', $valores, $erros, ['maxlength' => 40, 'placeholder' => 'G-…', 'ajuda' => 'Opcional.']) ?>
+                </div>
+                <?php if ($portal && $portal['tem_site']): ?>
+                    <div class="acoes">
+                        <a class="botao" href="<?= e(rota('site-paginas', ['id' => $portal['id']])) ?>">Páginas do site</a>
+                        <a class="botao" href="<?= e(rota('site-anuncios', ['id' => $portal['id']])) ?>">Anúncios</a>
+                        <?php if ($portal['dominio']): ?><a class="botao" href="https://<?= e($portal['dominio']) ?>/" target="_blank" rel="noopener">Abrir o site</a><?php endif; ?>
+                    </div>
+                    <?php $vis = (int) Db::val('SELECT COALESCE(SUM(visualizacoes), 0) FROM visitas_diarias WHERE portal_id = ? AND dia >= ?', [$portal['id'], date('Y-m-d', strtotime('-6 days'))]); ?>
+                    <p class="campo__ajuda"><?= number_format($vis, 0, ',', '.') ?> visualizações nos últimos 7 dias (sem contar robôs).</p>
                 <?php endif; ?>
             </div>
         </div>

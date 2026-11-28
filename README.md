@@ -42,6 +42,7 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
 - **Fase 4 pronta (falta testar com chaves reais):** IA com Anthropic, OpenAI e Gemini, verificador de fatos, Mesa completa (fila, folha de contato, gaveta de edição, fotos, busca, Escrever pauta, Colar link), Aprovar e agendar, Postar agora e tela Agenda. Testada com IA, busca e Meta em modo simulado.
 - **Fase 5 pronta (falta o teste real):** "Conectar com Facebook", ligação de cada portal à Página e ao Instagram, `cron/publicar.php` (feed, Stories, Facebook, primeiro comentário, novas tentativas, limite de 50 por dia, sem post duplicado), `cron/tokens.php` e "Tentar de novo" na Agenda. Testada com a Meta simulada.
 - **Fase 6 pronta:** `cron/metricas.php` (métricas dos posts em 1, 6, 24 e 72 horas e seguidores por dia), tela Monitorar (placar, alcance por dia, melhores posts, editorias e saúde), alertas por e-mail pelo Brevo com teto diário e "Enviar e-mail de teste". Testada com Meta e Brevo simulados.
-- Próxima: fase 7, site dos portais (`docs/10`).
+- **Fase 7 pronta:** site dos portais em `site/` (capa, editorias, matéria, busca, páginas, RSS, sitemaps, imagem de compartilhamento, anúncios com cliques e impressões, cache e contador de visitas) e a aba Site no cadastro do portal.
+- Próxima: fase 8, teste geral (segurança, instalação do zero e backup).
 
 Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.
