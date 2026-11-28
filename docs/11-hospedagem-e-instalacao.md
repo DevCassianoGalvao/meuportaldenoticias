@@ -41,7 +41,7 @@ cPanel › **Selecionar versão do PHP** (ou MultiPHP INI Editor), para o painel
    - a permissão de escrita em `painel/uploads` e `storage`;
    - a conexão com o banco;
    - se a URL pública responde por HTTPS.
-2. Crie seu usuário (nome, e-mail e senha).
+2. Crie seu usuário (nome, e-mail e senha). O instalador também pede a **senha do banco** que está no `config.php`: assim, só quem tem acesso ao servidor consegue instalar.
 3. O instalador cria as tabelas, carrega as editorias e se trava sozinho (arquivo `storage/instalado.lock`).
 
 ## 7. Cron
@@ -53,7 +53,10 @@ cPanel › **Cron Jobs**. Troque `USUARIO` pelo seu usuário. O instalador mostr
 */15 * * * *  /usr/local/bin/php /home/USUARIO/rede/cron/metricas.php  >/dev/null 2>&1
 10 7 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/tokens.php    >/dev/null 2>&1
 30 3 * * *    /usr/local/bin/php /home/USUARIO/rede/cron/limpeza.php   >/dev/null 2>&1
+0 4 * * 0     /usr/local/bin/php /home/USUARIO/rede/cron/backup.php    >/dev/null 2>&1
 ```
+
+Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra "Rodando" em cada script.
 
 ## 8. Meta (Instagram e Facebook)
 1. **Gerenciador de Negócios** (business.facebook.com): crie um, se ainda não tiver, e adicione as Páginas dos portais.
@@ -81,5 +84,17 @@ cPanel › **Cron Jobs**. Troque `USUARIO` pelo seu usuário. O instalador mostr
 2. No painel, abra o portal › Site › ligue, preencha o domínio e revise as páginas institucionais.
 
 ## 12. Backup
-- Use o backup do cPanel (Backup / JetBackup, se a Napoleon oferecer).
-- Para ter cópias sob seu controle, agende também um `mysqldump` semanal para `storage/backups/` (comando no instalador) e baixe de vez em quando.
+- **Arquivos (fotos, cards, logos):** use o backup do cPanel (Backup / JetBackup, se a Napoleon oferecer). Eles ficam em `rede/painel/uploads/`.
+- **Banco:** o `cron/backup.php` grava, todo domingo às 4h, uma cópia dos dados em `storage/backups/rede-AAAA-MM-DD-HHMMSS.sql.gz` e fica com as 4 últimas. Não depende do `mysqldump`. Baixe uma de vez em quando pelo Gerenciador de Arquivos.
+- **Restaurar o banco** (Terminal do cPanel):
+  ```
+  cd /home/USUARIO/rede
+  php ferramentas/restaurar.php storage/backups/rede-AAAA-MM-DD-HHMMSS.sql.gz --confirmo
+  ```
+  Apaga os dados atuais e carrega os do arquivo, numa transação: se algo falhar, nada muda. As tabelas precisam existir (numa conta nova, rode o instalador antes).
+
+## 13. Permissões e segurança
+- `config.php`: permissão 600. `storage/` e `painel/uploads/`: 755.
+- Só `painel/` e `site/` são raízes de domínio. `app/`, `cron/`, `database/`, `storage/` e `config.php` ficam fora do alcance do navegador.
+- `painel/.htaccess` força HTTPS e bloqueia as partes internas (`paginas/` e arquivos começados com `_`); `painel/uploads/.htaccess` impede rodar qualquer script enviado; `site/.htaccess` só deixa rodar o `index.php`.
+- Deixe `debug` como `false` no `config.php` e o modo simulado todo desligado.

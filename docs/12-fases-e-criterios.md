@@ -115,6 +115,11 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** o critério real, com domínio no ar (teste de resultados avançados, Search Console e PageSpeed).
 
 ## Fase 8 — Teste geral
-- [ ] Revisão de segurança (CSRF, XSS, SQL, uploads, SSRF, permissões de pasta)
+- [x] Revisão de segurança (CSRF, XSS, SQL, uploads, SSRF, permissões de pasta)
+  - Feito: auditoria de toda saída HTML (só sai sem `e()` o que é número, texto fixo ou HTML já filtrado pela lista branca), de todo SQL com variável (só nomes de coluna de listas fixas e números convertidos com `(int)`), CSRF central no roteador e no início da API, uploads sempre redesenhados pelo GD, SSRF em todas as buscas externas (fontes, link colado, fotos, miniaturas), `.htaccess` novos em `painel/` e `painel/paginas/`, instalador que exige a senha do banco.
+  - Aceito de propósito: o código de anúncio colado pelo dono entra no site como está (é assim que o AdSense funciona).
 - [ ] Revisão do `11-hospedagem-e-instalacao.md` instalando do zero numa conta limpa
-- [ ] Backup e restauração testados
+  - O documento foi revisado (cron de backup, restauração, permissões, `max_execution_time = 180`). **Falta** a instalação real num MySQL: este ambiente não tem MySQL e não instala pacotes. Todo o sistema foi testado em SQLite; as consultas foram revisadas para MySQL 5.7+ (sem funções exclusivas de um banco, `GROUP BY` compatível com `ONLY_FULL_GROUP_BY`, `LIKE … ESCAPE '!'`).
+- [x] Backup e restauração testados
+  - `cron/backup.php` + `ferramentas/restaurar.php`: cópia, dados apagados, restauração e comparação tabela por tabela iguais (inclusive texto com aspas, ponto e vírgula, barra invertida, quebra de linha e emoji); arquivo corrompido recusado sem mexer no banco; ficam só os 4 últimos.
+- [x] `cron/limpeza.php` (estava no plano do cron e ainda não existia): fotos de pautas descartadas, cards de versões descartadas, logs e alertas antigos, cache do site.

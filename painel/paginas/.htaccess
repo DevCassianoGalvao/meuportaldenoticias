@@ -1,0 +1,2 @@
+# Páginas do painel: só são carregadas pelo index.php.
+Require all denied

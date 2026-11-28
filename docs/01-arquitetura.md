@@ -60,13 +60,17 @@ rede/
 │   ├── Email.php              Brevo
 │   ├── Alertas.php            regras de quando avisar e anti-repetição
 │   ├── Http.php               wrapper cURL (timeout, retries, user-agent, modo simulado)
+│   ├── Versoes.php            gerar, editar, fotos e bloqueios das versões
+│   ├── Monitor.php            consultas da tela Monitorar
+│   ├── Backup.php             cópia e restauração do banco sem mysqldump
 │   └── Site/                  roteamento e consultas do site público
 ├── cron/
 │   ├── coletar.php            a cada 5 min
 │   ├── publicar.php           a cada 1–2 min
 │   ├── metricas.php           a cada 15 min
 │   ├── tokens.php             1x por dia (verifica validade dos tokens da Meta)
-│   └── limpeza.php            1x por dia (arquivos e logs antigos)
+│   ├── limpeza.php            1x por dia (arquivos e logs antigos)
+│   └── backup.php             1x por semana (cópia do banco em storage/backups/)
 ├── database/
 │   ├── schema.sql
 │   ├── editorias.sql          carga inicial das editorias
@@ -110,6 +114,7 @@ Configurado em "Cron Jobs" no cPanel:
 | `cron/metricas.php` | `*/15 * * * *` | Atualiza métricas dos posts das últimas 72 h |
 | `cron/tokens.php` | `10 7 * * *` | Testa os tokens da Meta e avisa se algum falhou |
 | `cron/limpeza.php` | `30 3 * * *` | Apaga fotos de pautas descartadas há mais de 7 dias e logs com mais de 90 dias |
+| `cron/backup.php` | `0 4 * * 0` | Cópia dos dados do banco em `storage/backups/` (fica com as 4 últimas) |
 
 Comando: `/usr/local/bin/php /home/USUARIO/rede/cron/publicar.php >/dev/null 2>&1`. O caminho do PHP pode variar; o instalador mostra o certo.
 

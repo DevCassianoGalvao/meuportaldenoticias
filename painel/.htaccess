@@ -1,0 +1,28 @@
+# Painel: só index.php, instalar.php, api/*.php públicos e os arquivos estáticos.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # HTTPS sempre (o login e o Instagram exigem)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Partes internas (paginas/ e arquivos começados com _) não são abertas diretamente
+<FilesMatch "^_">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Fontes dos cards: o navegador do dono baixa ao gerar os cards; os sites usam /fonte/ deles mesmos
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

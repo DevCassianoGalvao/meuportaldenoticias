@@ -72,6 +72,11 @@ if (!$jaInstalado) {
         if ($e = Auth::validarSenhaNova((string) $senha, (string) $confirma)) {
             $erros['senha'] = $e;
         }
+        // prova de que quem instala tem acesso ao servidor: a senha do banco, que só está no config.php
+        $senhaBanco = (string) (config('db')['senha'] ?? '');
+        if ((config('db')['driver'] ?? 'mysql') !== 'sqlite' && !hash_equals($senhaBanco, (string) ($_POST['senha_banco'] ?? ''))) {
+            $erros['senha_banco'] = 'A senha do banco não confere com a do config.php.';
+        }
 
         if (!$erros) {
             try {
@@ -105,6 +110,7 @@ $crons = [
     '*/15 * * * *' => 'metricas',
     '10 7 * * *'   => 'tokens',
     '30 3 * * *'   => 'limpeza',
+    '0 4 * * 0'    => 'backup',
 ];
 ?><!doctype html>
 <html lang="pt-BR">
@@ -162,6 +168,12 @@ $crons = [
             <input id="email" name="email" type="email" value="<?= e(post('email')) ?>" autocomplete="email" required>
             <p class="campo__ajuda">Também recebe os alertas do sistema.</p>
             <?php if (isset($erros['email'])): ?><p class="campo__erro"><?= e($erros['email']) ?></p><?php endif; ?>
+        </div>
+        <div class="campo<?= isset($erros['senha_banco']) ? ' campo--erro' : '' ?>">
+            <label for="senha_banco">Senha do banco de dados</label>
+            <input id="senha_banco" name="senha_banco" type="password" autocomplete="off" required aria-describedby="senha_banco-ajuda">
+            <p class="campo__ajuda" id="senha_banco-ajuda">A mesma que está em config.php. Garante que só quem tem acesso ao servidor consegue instalar.</p>
+            <?php if (isset($erros['senha_banco'])): ?><p class="campo__erro"><?= e($erros['senha_banco']) ?></p><?php endif; ?>
         </div>
         <div class="campo<?= isset($erros['senha']) ? ' campo--erro' : '' ?>">
             <label for="senha">Senha</label>
