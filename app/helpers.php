@@ -451,3 +451,11 @@ function ip_cliente(): string
     }
     return $remoto !== '' ? $remoto : 'cli';
 }
+
+/** Aumenta o tempo máximo da requisição, se a hospedagem deixar (set_time_limit pode estar desligada). */
+function tempo_limite(int $segundos): void
+{
+    if (function_exists('set_time_limit')) {
+        @set_time_limit($segundos);
+    }
+}

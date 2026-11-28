@@ -22,7 +22,7 @@ function pauta_ou_erro(int $id): array
 $acao = post('acao');
 $pautaId = post_int('pauta_id', 0, PHP_INT_MAX, 0);
 $versaoId = post_int('versao_id', 0, PHP_INT_MAX, 0);
-@set_time_limit(240);
+tempo_limite(240);
 
 try {
     switch ($acao) {
@@ -181,7 +181,7 @@ try {
     }
     responder_erro('Ação desconhecida.', 400);
 } catch (ErroIa $e) {
-    responder_erro($e->getMessage(), 502);
+    responder_erro($e->getMessage(), 422);
 } catch (RuntimeException $e) {
     responder_erro($e->getMessage(), 422);
 } catch (Throwable $e) {

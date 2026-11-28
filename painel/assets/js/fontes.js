@@ -18,7 +18,7 @@
             method: 'POST', body: fd, credentials: 'same-origin',
             headers: { 'X-CSRF': raiz.dataset.csrf }
         }).then(function (r) {
-            return r.json().catch(function () { return { ok: false, erro: 'O servidor respondeu algo inesperado.' }; })
+            return r.json().catch(function () { return { ok: false, erro: 'O servidor respondeu algo inesperado (erro ' + r.status + '). Veja Ajustes › Registro.' }; })
                 .then(function (j) {
                     if (!j.ok && !j.erro) { j.erro = 'Erro ' + r.status + '.'; }
                     return j;

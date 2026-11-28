@@ -204,7 +204,7 @@ final class Fontes
             $saida['sobrou'] = count($urls) - self::MAX_URLS_POR_VEZ;
             $urls = array_slice($urls, 0, self::MAX_URLS_POR_VEZ);
         }
-        @set_time_limit(150);
+        tempo_limite(150);
 
         foreach ($urls as $url) {
             try {

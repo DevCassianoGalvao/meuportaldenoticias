@@ -15,17 +15,17 @@ final class Cliente
     public const MODELOS_PADRAO = ['anthropic' => 'claude-haiku-5-5', 'openai' => 'gpt-6-luna', 'gemini' => 'gemini-3.1-flash-lite'];
 
     /** Provedor configurado em Ajustes, ou o simulado quando config simular.ia está ligado. */
-    public static function provedor(?string $nome = null): Provedor
+    public static function provedor(?string $nome = null, ?string $chaveTeste = null, ?string $modeloTeste = null): Provedor
     {
         $nome ??= (string) cfg('ia_provedor', 'anthropic');
         if (!isset(self::PROVEDORES[$nome])) {
             $nome = 'anthropic';
         }
-        $modelo = (string) cfg('ia_modelo_' . $nome, self::MODELOS_PADRAO[$nome]);
+        $modelo = $modeloTeste ?: (string) cfg('ia_modelo_' . $nome, self::MODELOS_PADRAO[$nome]);
         if (!empty(config('simular')['ia'])) {
             return new Simulado($nome, $modelo);
         }
-        $chave = (string) cfg('ia_chave_' . $nome, '');
+        $chave = $chaveTeste ?: (string) cfg('ia_chave_' . $nome, '');
         if ($chave === '') {
             throw new ErroIa('Falta a chave de API de ' . self::PROVEDORES[$nome] . '. Cole a chave em Ajustes › IA.');
         }
@@ -135,9 +135,10 @@ final class Cliente
     }
 
     /** Botão "Testar conexão": chamada mínima. Retorna [modelo, ms]. */
-    public static function testar(?string $nome = null): array
+    /** "Testar conexão": usa a chave e o modelo digitados, se vierem, sem salvar nada. */
+    public static function testar(?string $nome = null, ?string $chave = null, ?string $modelo = null): array
     {
-        $p = self::provedor($nome);
+        $p = self::provedor($nome, $chave, $modelo);
         $inicio = microtime(true);
         $d = self::chamar('teste', null, 'Você testa a conexão. Responda só o pedido.', 'Responda com a palavra "ok" no campo resposta.', Esquemas::teste(), 50, $p);
         if (!isset($d['resposta'])) {

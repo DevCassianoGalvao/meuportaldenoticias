@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirecionar(rota('mesa', ['pauta' => $id]));
         }
         if (post('acao') === 'colar_link') {
-            @set_time_limit(90);
+            tempo_limite(90);
             $r = Pautas::criarDeLink(post('url'));
             flash($r['nova'] ? 'ok' : 'atencao', $r['nova'] ? 'Matéria lida. Marque os portais e gere as versões.' : 'Esse endereço já virou pauta. Abri a pauta que existe.');
             redirecionar(rota('mesa', ['pauta' => $r['id']]));

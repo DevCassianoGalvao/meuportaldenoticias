@@ -193,11 +193,12 @@ final class Http
     private static function resolver(string $host): array
     {
         $ips = [];
-        $v4 = @gethostbynamel($host);
+        // hospedagens compartilhadas às vezes desligam funções; chamar uma desligada derrubaria a página
+        $v4 = function_exists('gethostbynamel') ? @gethostbynamel($host) : false;
         if (is_array($v4)) {
             $ips = $v4;
         }
-        $v6 = @dns_get_record($host, DNS_AAAA);
+        $v6 = function_exists('dns_get_record') ? @dns_get_record($host, DNS_AAAA) : false;
         if (is_array($v6)) {
             foreach ($v6 as $r) {
                 if (!empty($r['ipv6'])) {

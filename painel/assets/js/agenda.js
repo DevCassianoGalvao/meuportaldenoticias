@@ -8,7 +8,7 @@
         var fd = new FormData();
         Object.keys(dados).forEach(function (k) { fd.append(k, dados[k]); });
         return fetch(raiz.dataset.api, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-CSRF': raiz.dataset.csrf } })
-            .then(function (r) { return r.json().catch(function () { return { ok: false, erro: 'Resposta inesperada do servidor.' }; }); },
+            .then(function (r) { return r.json().catch(function () { return { ok: false, erro: 'O servidor respondeu algo inesperado (erro ' + r.status + '). Veja Ajustes › Registro.' }; }); },
                   function () { return { ok: false, erro: 'Não consegui falar com o servidor.' }; });
     }
 

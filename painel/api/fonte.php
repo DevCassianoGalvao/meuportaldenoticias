@@ -31,7 +31,7 @@ try {
     }
 
     if ($acao === 'coletar') {
-        @set_time_limit(75);
+        tempo_limite(75);
         if (!Cron::pegarTrava('coletar')) {
             responder_erro('Já existe uma coleta em andamento. Tente de novo em um minuto.', 409);
         }
