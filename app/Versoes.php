@@ -395,9 +395,11 @@ final class Versoes
         $pendentes = ($contagem['rascunho'] ?? 0) + ($contagem['aprovada'] ?? 0);
         $agendadas = $contagem['agendada'] ?? 0;
         $publicadas = ($contagem['publicada'] ?? 0) + ($contagem['parcial'] ?? 0);
+        $comErro = $contagem['erro'] ?? 0;
         $novo = match (true) {
             $pendentes > 0 => 'em_revisao',
-            $agendadas > 0 => 'aprovada',
+            $agendadas > 0 || $comErro > 0 => 'aprovada', // com erro de publicação: fica em Agendadas, para "Tentar de novo"
+
             $publicadas > 0 => 'publicada',
             default => 'nova',
         };

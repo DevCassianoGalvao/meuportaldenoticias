@@ -2,7 +2,15 @@
 
 Toda a comunicação é pela **Graph API** oficial (`https://graph.facebook.com/{versao}/...`), com a versão configurável em `meta_versao_api`. As classes ficam em `app/Meta/`. As chamadas passam por `Meta\Cliente`, que trata erros, registra log e aceita o modo simulado.
 
-> Os nomes de permissões, métricas e campos da Meta mudam com o tempo. Na fase 5, confirme cada um na documentação oficial antes de codificar e registre aqui o que mudou.
+> Os nomes de permissões, métricas e campos da Meta mudam com o tempo. Conferido na documentação oficial em novembro de 2026: o limite segue em 50 publicações por conta em 24 horas (`content_publishing_limit` com `quota_usage` e `config`); Story usa `media_type=STORIES` no mesmo `/{ig-user-id}/media`; os estados do contêiner são `FINISHED`, `IN_PROGRESS`, `ERROR`, `EXPIRED` e `PUBLISHED`; a versão atual da API é a v26.0 (a v25.0 continua válida e o campo é editável).
+
+**Implementação (`app/Meta/`):** `Cliente` (chamadas, token no cabeçalho `Authorization: Bearer`, erros classificados em `ErroMeta`: token, limite, cota, mídia, rede ou definitivo), `Simulado`, `Conexao` e `Publicador`.
+
+**Para não publicar duas vezes:**
+- o contêiner do Instagram é gravado antes do `media_publish`; se a execução cair no meio, a próxima confere o contêiner e, se ele já estiver `PUBLISHED`, só marca como publicado (sem o id do post, o comentário fica sem fazer e isso vai para o log);
+- no Facebook, numa nova tentativa, o sistema procura nos 5 posts mais recentes da Página um com o mesmo começo de legenda antes de enviar de novo.
+
+**Modo simulado:** `simular.meta = true`. Respostas inventadas no formato da Meta (cinco Páginas, uma sem Instagram). `testes/respostas/meta/{operacao}.json` substitui uma resposta e `erros.json` força erros (veja `erros-exemplo.json`). No modo simulado, portal sem conexão também publica (de mentira), mas portal com conexão em erro fica parado, como no real.
 
 ## Preparação, uma única vez (passo a passo para o dono em `11-hospedagem-e-instalacao.md`)
 

@@ -168,6 +168,13 @@ try {
             $novo = Agenda::mudarHorario($versaoId, post('horario'));
             responder_json(['ok' => true, 'horario' => $novo]);
 
+        case 'tentar_de_novo':
+            $n = Meta\Publicador::tentarDeNovo($versaoId);
+            if (!$n) {
+                responder_erro('Não há publicação com erro nesta versão.');
+            }
+            responder_json(['ok' => true, 'mensagem' => 'De volta à fila. Sai no próximo minuto.']);
+
         case 'cancelar':
             Agenda::cancelar($versaoId);
             responder_json(['ok' => true, 'mensagem' => 'Publicação cancelada. A versão voltou para a Mesa.']);

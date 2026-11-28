@@ -20,8 +20,9 @@
     });
 
     document.querySelectorAll('dialog').forEach(function (d) {
-        var saida = d.querySelector('[data-resultado]');
         var mostrar = function (r, ok) {
+            var saidas = d.querySelectorAll('[data-resultado]');
+            var saida = saidas[saidas.length - 1];
             saida.textContent = r.ok ? ok(r) : r.erro;
             saida.className = r.ok ? 'texto-ok' : 'texto-erro';
             if (r.ok) { d.dataset.recarregar = '1'; }
@@ -50,6 +51,16 @@
                 api({ acao: 'cancelar', versao_id: cancelar.dataset.cancelar }).then(function (r) {
                     mostrar(r, function (x) { return x.mensagem; });
                     if (!r.ok) { cancelar.disabled = false; }
+                });
+            });
+        }
+        var tentar = d.querySelector('[data-tentar]');
+        if (tentar) {
+            tentar.addEventListener('click', function () {
+                tentar.disabled = true;
+                api({ acao: 'tentar_de_novo', versao_id: tentar.dataset.tentar }).then(function (r) {
+                    mostrar(r, function (x) { return x.mensagem; });
+                    if (!r.ok) { tentar.disabled = false; }
                 });
             });
         }

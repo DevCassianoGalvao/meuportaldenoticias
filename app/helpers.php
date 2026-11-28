@@ -9,8 +9,8 @@ function config(?string $chave = null, mixed $padrao = null): mixed
     return $chave === null ? $c : ($c[$chave] ?? $padrao);
 }
 
-/** Configurações salvas no banco (tabela configuracoes). */
-function cfg(string $chave, ?string $padrao = null): ?string
+/** Cache das configurações do banco, compartilhado entre cfg() e cfg_salvar(). */
+function &cfg_cache(): array
 {
     static $cache = null;
     if ($cache === null) {
@@ -23,6 +23,13 @@ function cfg(string $chave, ?string $padrao = null): ?string
             // banco ainda não instalado
         }
     }
+    return $cache;
+}
+
+/** Configurações salvas no banco (tabela configuracoes). */
+function cfg(string $chave, ?string $padrao = null): ?string
+{
+    $cache = &cfg_cache();
     if (!array_key_exists($chave, $cache) || $cache[$chave] === null || $cache[$chave] === '') {
         return $padrao;
     }
@@ -39,6 +46,8 @@ function cfg_salvar(string $chave, ?string $valor, bool $secreto = false): void
     } else {
         Db::insert('configuracoes', ['chave' => $chave, 'valor' => $valor, 'atualizado_em' => agora()]);
     }
+    $cache = &cfg_cache();
+    $cache[$chave] = $valor;
 }
 
 /* ---------- Saída e URLs ---------- */

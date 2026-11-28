@@ -104,6 +104,7 @@
 }
 
 .post--erro {
+    z-index: 3;
     background: var(--erro);
 }
 

@@ -261,7 +261,7 @@ $scripts_extras = ['assets/js/ajustes.js'];
         <form method="post" class="formulario">
             <div class="painel__corpo formulario">
                 <?= csrf_campo() ?><input type="hidden" name="acao" value="salvar_meta">
-                <p class="ajuda">Dados do app criado em developers.facebook.com. O botão "Conectar com Facebook" chega na fase 5. O passo a passo está em docs/11-hospedagem-e-instalacao.md.</p>
+                <p class="ajuda">Dados do app criado em developers.facebook.com. O passo a passo está em docs/11-hospedagem-e-instalacao.md.</p>
                 <div class="grade-campos">
                     <div class="campo">
                         <label for="c-meta_app_id">ID do app</label>
@@ -284,6 +284,32 @@ $scripts_extras = ['assets/js/ajustes.js'];
             </div>
             <div class="formulario__rodape"><button class="botao botao--primario" type="submit">Salvar ajustes da Meta</button></div>
         </form>
+        <?php $contasMeta = Meta\Conexao::contas(); $nomeMeta = cfg('meta_usuario_nome'); $expiraMeta = cfg('meta_token_expira'); ?>
+        <div class="painel__corpo formulario conexao-meta">
+            <h2 class="secao-titulo">Contas do Facebook e do Instagram</h2>
+            <?php if ($nomeMeta): ?>
+                <p>Conectado como <strong><?= e($nomeMeta) ?></strong>. A conexão para listar contas vale até <?= e(date('d/m/Y', strtotime((string) $expiraMeta))) ?>; as publicações não dependem dela.</p>
+            <?php else: ?>
+                <p class="ajuda">Salve o ID e a chave do app e clique no botão. Na tela do Facebook, marque todas as Páginas da rede e autorize.</p>
+            <?php endif; ?>
+            <p><a class="botao<?= $nomeMeta ? '' : ' botao--primario' ?>" href="<?= e(rota('meta-conectar')) ?>"><?= $nomeMeta ? 'Conectar com Facebook de novo' : 'Conectar com Facebook' ?></a></p>
+            <?php if ($contasMeta): ?>
+                <ul class="contas-meta">
+                <?php foreach ($contasMeta as $c): $ligado = Db::val('SELECT nome FROM portais WHERE fb_page_id = ?', [$c['id']]); ?>
+                    <li>
+                        <strong><?= e($c['nome']) ?></strong>
+                        <?php if ($c['ig_id']): ?>
+                            <?= etiqueta('@' . $c['ig_usuario'], 'lapis') ?>
+                        <?php else: ?>
+                            <?= etiqueta('Sem Instagram comercial ligado', 'atencao') ?>
+                        <?php endif; ?>
+                        <span class="ajuda"><?= $ligado ? 'Ligada ao portal ' . e($ligado) : 'Ainda sem portal' ?></span>
+                    </li>
+                <?php endforeach; ?>
+                </ul>
+                <p class="campo__ajuda">Página sem Instagram: no app do Instagram, transforme a conta em comercial e ligue-a à Página. Depois conecte de novo.</p>
+            <?php endif; ?>
+        </div>
     </div>
 
     <!-- Editorias -->

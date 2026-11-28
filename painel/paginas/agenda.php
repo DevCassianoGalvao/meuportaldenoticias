@@ -143,6 +143,12 @@ $scripts_extras = ['assets/js/agenda.js'];
             <p class="ajuda" data-resultado role="status"></p>
         <?php endif; ?>
     </div>
+    <?php if (array_filter($b['redes'], fn($r) => $r['status'] === 'erro')): ?>
+        <div class="dialogo__corpo detalhe__acoes">
+            <button class="botao botao--primario" type="button" data-tentar="<?= (int) $b['versao_id'] ?>">Tentar de novo</button>
+            <p class="ajuda" data-resultado role="status"></p>
+        </div>
+    <?php endif; ?>
     <div class="dialogo__rodape"><button class="botao botao--primario" type="button" data-fechar>Fechar</button></div>
 </dialog>
 <?php endforeach; ?>

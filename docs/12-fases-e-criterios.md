@@ -83,13 +83,15 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** rodar com uma chave real de cada provedor (os formatos de requisição seguem a documentação conhecida, mas não foram testados contra as APIs) e o teste do critério com 20 pautas reais. A trava "portal sem conexão com a Meta" só fica ativa fora do modo simulado da Meta.
 
 ## Fase 5 — Instagram e Facebook
-- [ ] `Meta\Conexao`: OAuth com `state`, token longo, lista de Páginas e Instagrams, ligação ao portal, testar
-- [ ] `Meta\Publicador`: feed, Story, Facebook, primeiro comentário e legenda final
-- [ ] `cron/publicar.php`: fila, containers em processamento, travados, novas tentativas, urgentes primeiro
-- [ ] Tratamento dos erros da tabela de `06` e limite de publicação
-- [ ] `cron/tokens.php`
-- [ ] Modo simulado da Meta com respostas gravadas em `testes/respostas/meta/`
+- [x] `Meta\Conexao`: OAuth com `state`, token longo, lista de Páginas e Instagrams, ligação ao portal, testar
+- [x] `Meta\Publicador`: feed, Story, Facebook, primeiro comentário e legenda final
+- [x] `cron/publicar.php`: fila, containers em processamento, travados, novas tentativas, urgentes primeiro
+- [x] Tratamento dos erros da tabela de `06` e limite de publicação
+- [x] `cron/tokens.php`
+- [x] Modo simulado da Meta com respostas gravadas em `testes/respostas/meta/`
 - **Critério:** 3 dias de operação com 2 portais reais, sem post duplicado, com 100% dos posts agendados publicados ou com erro explicado e o primeiro comentário em todos.
+  - Verificado em modo simulado: 52 publicações de 5 portais (feed, Story e Facebook) com comentário; token inválido (para a fila e alerta), limite de chamadas (15 min), falha ao baixar o card (espera crescente), rede 3 vezes (erro definitivo e alerta), parâmetro inválido, cota de 50 e uso em 46 (adia 1 h), contêiner processando, contêiner já publicado e Facebook que publicou sem a resposta chegar (nos dois casos, **sem publicar de novo**), comentário que falha e sai na segunda tentativa, "Tentar de novo", `cron/tokens.php` e as telas de conexão no Chrome.
+  - **Falta:** o critério real, que depende do domínio com HTTPS e das contas da Meta (pendências 1 e 8).
 
 ## Fase 6 — Monitoramento e alertas
 - [ ] `cron/metricas.php` e `Meta\Metricas` (posts e contas)

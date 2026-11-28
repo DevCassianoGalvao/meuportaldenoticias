@@ -1,0 +1,8 @@
+{
+  "_como_usar": "Copie para erros.json (nesta pasta) com config simular.meta ligado. Cada chave é uma operação de Meta\\Cliente; 'vezes' faz falhar só as primeiras N chamadas. Apague erros.json para voltar ao normal.",
+  "media_criar": {"code": 190, "message": "Error validating access token: The session has been invalidated", "vezes": 1},
+  "media_status": {"code": 9004, "subcode": 2207052, "message": "Media download has failed", "vezes": 1},
+  "media_publicar": {"code": 9, "subcode": 2207042, "message": "Application request limit reached"},
+  "fb_foto": {"rede": true, "vezes": 2},
+  "comentario": {"code": 100, "message": "Invalid parameter", "vezes": 1}
+}

@@ -19,7 +19,7 @@ $abaDoCampo = [
     'logo' => 'aparencia', 'logo_negativo' => 'aparencia', 'chamada_card' => 'aparencia',
     'posts_dia_max' => 'agenda', 'hora_inicio' => 'agenda', 'hora_fim' => 'agenda', 'intervalo_min' => 'agenda',
     'tom_voz' => 'redacao', 'instrucoes_ia' => 'redacao', 'assinatura_legenda' => 'redacao',
-    'postar_ig_feed' => 'redes', 'postar_ig_story' => 'redes', 'postar_fb' => 'redes',
+    'postar_ig_feed' => 'redes', 'postar_ig_story' => 'redes', 'postar_fb' => 'redes', 'meta_pagina' => 'redes',
     'fontes_novas' => 'fontes',
 ];
 
@@ -51,6 +51,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Portais::removerLogo($id, $campoLogo);
                 }
             }
+            // Meta: testar, desligar ou ligar a Página escolhida
+            $metaAcao = post('meta_acao');
+            try {
+                if ($portal && $metaAcao === 'testar') {
+                    $funcionou = Meta\Conexao::testar($id);
+                    flash($funcionou ? 'ok' : 'erro', $funcionou ? 'Conexão funcionando.' : 'A conexão falhou. Veja o motivo em Redes.');
+                } elseif ($portal && $metaAcao === 'desligar') {
+                    Meta\Conexao::desligar($id);
+                    flash('ok', 'Página desligada deste portal. As publicações dele esperam na fila até ligar de novo.');
+                } elseif ($portal && post('meta_pagina') !== '' && post('meta_pagina') !== (string) $portal['fb_page_id']) {
+                    Meta\Conexao::ligar($id, post('meta_pagina'));
+                    $st = Db::val('SELECT conexao_status FROM portais WHERE id = ?', [$id]);
+                    flash($st === 'ok' ? 'ok' : 'erro', $st === 'ok' ? 'Página e Instagram ligados. Conexão testada.' : 'Liguei a Página, mas o teste falhou. Veja o motivo em Redes.');
+                }
+            } catch (RuntimeException $e) {
+                flash('erro', $e->getMessage());
+            }
             // fontes: palavras exigidas, remoções e endereços novos (o sistema abre cada um para descobrir o tipo)
             Fontes::salvarLigacoes($id, (array) ($_POST['ligacao_palavras'] ?? []), (array) ($_POST['ligacao_remover'] ?? []));
             if (trim(post('fontes_novas')) !== '') {
@@ -62,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('atencao', 'Atenção: com ' . $dados['posts_dia_max'] . ' posts por dia, o portal pode chegar perto do limite de 50 publicações do Instagram em 24 horas.');
             }
             flash('ok', $portal ? 'Portal salvo.' : 'Portal criado. Agora envie o logo, ligue as fontes e conecte as redes.');
-            redirecionar(rota('portal', ['id' => $id]));
+            redirecionar(rota('portal', ['id' => $id]) . (post('meta_acao') !== '' || post('meta_pagina') !== '' ? '#redes' : ''));
         } catch (Throwable $e) {
             registrar_log('erro', 'portais', $e->getMessage());
             $erros['nome'] = 'Não consegui salvar: ' . $e->getMessage();
@@ -196,8 +213,34 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
                         <?php if (!empty($valores['ig_usuario'])): ?><?= etiqueta('@' . $valores['ig_usuario']) ?><?php endif; ?>
                         <?php if (!empty($valores['fb_page_nome'])): ?><?= etiqueta($valores['fb_page_nome']) ?><?php endif; ?>
                     </div>
-                    <p class="campo__ajuda">O botão "Conectar com Facebook" chega na fase 5. Antes disso você só precisa deixar cada Instagram como conta comercial e ligado a uma Página.</p>
+                    <?php if (!empty($valores['conexao_erro']) && ($valores['conexao_status'] ?? '') === 'erro'): ?>
+                        <p class="campo__erro"><?= e($valores['conexao_erro']) ?></p>
+                    <?php endif; ?>
                 </div>
+                <?php if ($portal): $contasMeta = Meta\Conexao::contas(); ?>
+                    <div class="campo">
+                        <label for="c-meta_pagina">Página e Instagram deste portal</label>
+                        <?php if ($contasMeta): ?>
+                            <select id="c-meta_pagina" name="meta_pagina">
+                                <option value="">Escolha</option>
+                                <?php foreach ($contasMeta as $c): ?>
+                                    <option value="<?= e($c['id']) ?>"<?= escolhido($portal['fb_page_id'], $c['id']) ?><?= $c['ig_id'] ? '' : ' disabled' ?>>
+                                        <?= e($c['nome'] . ($c['ig_id'] ? ' + @' . $c['ig_usuario'] : ' (sem Instagram comercial)')) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="campo__ajuda">Ao salvar o portal, o sistema liga a Página e testa a conexão.</p>
+                        <?php else: ?>
+                            <p class="campo__ajuda">Primeiro conecte com o Facebook em <a href="<?= e(rota('ajustes')) ?>#meta">Ajustes › Meta</a>. As Páginas aparecem aqui depois.</p>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($portal['fb_page_id']): ?>
+                        <div class="acoes">
+                            <button class="botao botao--pequeno" type="submit" name="meta_acao" value="testar">Testar conexão</button>
+                            <button class="botao botao--pequeno botao--perigo" type="submit" name="meta_acao" value="desligar">Desligar a Página deste portal</button>
+                        </div>
+                    <?php endif; ?>
+                <?php endif; ?>
             </div>
         </div>
     </div>
