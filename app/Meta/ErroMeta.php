@@ -29,6 +29,25 @@ final class ErroMeta extends \RuntimeException
             $status >= 500 || $codigo === 1 || $codigo === 2 || !empty($e['is_transient']) => 'rede',
             default => 'definitivo',
         };
-        return new self($msg, $tipo, $codigo, $sub);
+        $explicacao = self::explicar($codigo, $sub, $tipo);
+        return new self($explicacao !== null ? $explicacao . ' (Meta: ' . $msg . ')' : $msg, $tipo, $codigo, $sub);
+    }
+
+    /** Os erros mais comuns em palavras do dono, com o que fazer. A mensagem da Meta vai junto, entre parênteses. */
+    private static function explicar(int $codigo, int $sub, string $tipo): ?string
+    {
+        return match (true) {
+            $codigo === 190 && $sub === 460 => 'A senha do Facebook foi trocada e a conexão deixou de valer. Conecte de novo pelo assistente de conexão.',
+            $codigo === 190 && in_array($sub, [463, 467], true) => 'A conexão com a Meta venceu. Conecte de novo pelo assistente de conexão.',
+            $codigo === 190 && $sub === 458 => 'O app foi removido da sua conta do Facebook. Conecte de novo pelo assistente de conexão.',
+            $codigo === 190 && in_array($sub, [459, 464], true) => 'O Facebook pede uma confirmação na sua conta. Entre no Facebook, resolva o aviso e conecte de novo.',
+            $tipo === 'token' => 'A conexão com a Meta deixou de valer. Conecte de novo pelo assistente de conexão.',
+            $codigo === 10 || ($codigo >= 200 && $codigo <= 299) => 'Falta uma permissão para esta ação. Conecte de novo pelo assistente e deixe todas as permissões ligadas.',
+            $tipo === 'cota' => 'A conta chegou ao limite de 50 publicações em 24 horas. O post sai mais tarde.',
+            $tipo === 'midia' => 'A Meta não conseguiu baixar o card. Confira se o painel abre com https fora da sua rede.',
+            $codigo === 368 => 'A Meta bloqueou esta ação por um tempo, por parecer repetida demais. Espere algumas horas.',
+            $codigo === 100 && $sub === 33 => 'A Página ou o Instagram não foi encontrado, ou falta permissão. Confira a ligação do portal no assistente de conexão.',
+            default => null,
+        };
     }
 }

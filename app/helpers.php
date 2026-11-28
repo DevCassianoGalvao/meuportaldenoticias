@@ -401,3 +401,53 @@ function escolhido(mixed $a, mixed $b): string
 {
     return (string) $a === (string) $b ? ' selected' : '';
 }
+
+/* ---------- IP de quem acessa ---------- */
+
+/** Faixas da Cloudflare (cloudflare.com/ips, atualizada em 28/09/2023). */
+const FAIXAS_CLOUDFLARE = [
+    '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+    '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+    '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+    '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+];
+
+/** O IP está dentro da faixa CIDR? Vale para IPv4 e IPv6. */
+function ip_na_faixa(string $ip, string $faixa): bool
+{
+    [$rede, $bits] = explode('/', $faixa) + [1 => ''];
+    $a = @inet_pton($ip);
+    $b = @inet_pton($rede);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) {
+        return false;
+    }
+    $bits = (int) $bits;
+    $bytes = intdiv($bits, 8);
+    if (substr($a, 0, $bytes) !== substr($b, 0, $bytes)) {
+        return false;
+    }
+    $resto = $bits % 8;
+    if ($resto === 0) {
+        return true;
+    }
+    $mascara = (0xFF << (8 - $resto)) & 0xFF;
+    return (ord($a[$bytes]) & $mascara) === (ord($b[$bytes]) & $mascara);
+}
+
+/**
+ * IP de quem acessa. Atrás da Cloudflare, REMOTE_ADDR é o servidor dela, não a pessoa:
+ * só nesse caso (conexão vinda de uma faixa da Cloudflare) vale o cabeçalho CF-Connecting-IP.
+ */
+function ip_cliente(): string
+{
+    $remoto = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $cf = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+    if ($cf !== '' && filter_var($cf, FILTER_VALIDATE_IP) && $remoto !== '') {
+        foreach (FAIXAS_CLOUDFLARE as $faixa) {
+            if (ip_na_faixa($remoto, $faixa)) {
+                return $cf;
+            }
+        }
+    }
+    return $remoto !== '' ? $remoto : 'cli';
+}

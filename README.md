@@ -44,6 +44,15 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
 - **Fase 6 pronta:** `cron/metricas.php` (métricas dos posts em 1, 6, 24 e 72 horas e seguidores por dia), tela Monitorar (placar, alcance por dia, melhores posts, editorias e saúde), alertas por e-mail pelo Brevo com teto diário e "Enviar e-mail de teste". Testada com Meta e Brevo simulados.
 - **Fase 7 pronta:** site dos portais em `site/` (capa, editorias, matéria, busca, páginas, RSS, sitemaps, imagem de compartilhamento, anúncios com cliques e impressões, cache e contador de visitas) e a aba Site no cadastro do portal.
 - **Fase 8 feita, com uma ressalva:** revisão de segurança, `cron/limpeza.php`, backup semanal do banco e restauração testada. A instalação do zero num MySQL real ainda precisa ser feita na Napoleon (aqui não há MySQL).
+- **Fase 9 pronta:**
+  - assistente "Conectar redes" com 6 passos conferidos sozinhos e ligação de vários portais de uma vez;
+  - central de ajuda com busca e 17 tópicos, aberta pelo tópico da tela atual;
+  - textos das redes sem HTML nem Markdown;
+  - erros da Meta explicados em português;
+  - IP real atrás da Cloudflare;
+  - sites que não mostram o endereço do painel nem o e-mail do dono;
+  - `ferramentas/nova-senha.php` para quem esqueceu a senha.
+  Revisão de ponta a ponta num SQLite com as travas do modo estrito do MySQL (tamanho de texto, inteiros e datas).
 - **O que falta para entrar no ar** (detalhes em `docs/13-pendencias.md`): domínio do painel com HTTPS, instalação na Napoleon, chaves de IA, Brevo, contas da Meta e o teste real de cada fase (critérios em `docs/12`).
 
 Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.

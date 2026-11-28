@@ -30,7 +30,7 @@ final class Auth
     /** Retorna null se entrou, ou a mensagem de erro para mostrar na tela. */
     public static function entrar(string $email, string $senha): ?string
     {
-        $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? 'cli') . (string) config('chave_app'));
+        $ipHash = hash('sha256', ip_cliente() . (string) config('chave_app'));
         $limite = date('Y-m-d H:i:s', time() - self::JANELA_MIN * 60);
         Db::exec('DELETE FROM tentativas_login WHERE criado_em < ?', [$limite]);
 

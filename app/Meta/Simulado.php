@@ -25,6 +25,8 @@ final class Simulado
         return match ($op) {
             'token_curto', 'token_longo' => ['access_token' => 'SIMULADO-' . bin2hex(random_bytes(8)), 'token_type' => 'bearer', 'expires_in' => 5_184_000],
             'eu' => ['id' => '100', 'name' => 'Dono da Rede (simulado)'],
+            'app' => ['id' => explode('?', $caminho)[0], 'name' => 'Rede de Portais (simulado)'],
+            'permissoes' => ['data' => array_map(fn($p) => ['permission' => $p, 'status' => 'granted'], Conexao::PERMISSOES)],
             'contas' => ['data' => self::contas()],
             'ler_pagina' => ['id' => explode('?', $caminho)[0], 'name' => 'Página simulada'],
             'ler_ig' => ['id' => explode('?', $caminho)[0], 'username' => 'perfil_simulado'],
@@ -52,12 +54,12 @@ final class Simulado
         return (int) ($base + $escala * 0.2);
     }
 
-    /** Três Páginas, a última sem Instagram comercial ligado. */
+    /** Cinco Páginas, a última sem Instagram comercial ligado. */
     private static function contas(): array
     {
         $saida = [];
         foreach ([['1001', 'Friburgo Agora', 'friburgoagora'], ['1002', 'Serra em Foco', 'serraemfoco'], ['1003', 'Lumiar News', 'lumiarnews'], ['1004', 'Nova Serra', 'novaserra'], ['1005', 'Página sem Instagram', null]] as [$id, $nome, $ig]) {
-            $c = ['id' => $id, 'name' => $nome, 'access_token' => 'PAGINA-SIMULADA-' . $id];
+            $c = ['id' => $id, 'name' => $nome, 'access_token' => 'PAGINA-SIMULADA-' . $id, 'tasks' => ['ANALYZE', 'ADVERTISE', 'MODERATE', 'CREATE_CONTENT', 'MANAGE']];
             if ($ig) {
                 $c['instagram_business_account'] = ['id' => '1784' . $id, 'username' => $ig, 'profile_picture_url' => ''];
             }

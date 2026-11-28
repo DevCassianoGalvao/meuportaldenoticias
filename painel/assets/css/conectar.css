@@ -1,0 +1,103 @@
+/* Assistente de conexão com a Meta: passos numerados (sequência real) que recolhem quando feitos. */
+.passos {
+    display: grid;
+    gap: var(--e3);
+    max-width: 960px;
+}
+
+.passo {
+    background: var(--luz);
+    border: 1px solid var(--filete);
+    border-radius: var(--r-painel);
+}
+
+.passo--atencao { box-shadow: inset 4px 0 0 var(--atencao); }
+.passo--falta[open] { box-shadow: inset 4px 0 0 var(--lapis); }
+
+.passo__topo {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    padding: var(--e4) var(--e6);
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+}
+
+.passo__topo::-webkit-details-marker { display: none; }
+
+.passo__topo:focus-visible {
+    outline: 2px solid var(--lapis);
+    outline-offset: 2px;
+    border-radius: var(--r-painel);
+}
+
+.passo__numero {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--grafite-claro);
+    color: var(--grafite);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.passo--feito .passo__numero {
+    border-color: var(--ok);
+    background: var(--ok);
+    color: #fff;
+}
+
+.passo__titulo {
+    flex: 1;
+    font-size: var(--t-medio);
+    font-weight: 600;
+}
+
+.passo__corpo {
+    padding: 0 var(--e6) var(--e6) calc(var(--e6) + 28px + var(--e3));
+    max-width: 82ch;
+}
+
+.passo__corpo > * + * { margin-top: var(--e3); }
+
+.passo__lista {
+    padding-left: 1.3em;
+}
+
+.passo__lista li + li { margin-top: var(--e1); }
+
+.passo__corpo .grade-campos { margin-top: var(--e4); }
+
+.copiavel {
+    display: flex;
+    gap: var(--e2);
+}
+
+.copiavel input { flex: 1; min-width: 0; }
+
+.contas-problema {
+    padding-left: 1.3em;
+}
+
+.tabela--ligar { width: 100%; }
+.tabela--ligar select { width: 100%; min-width: 220px; }
+.tabela--ligar th[scope="row"] { font-weight: 600; white-space: nowrap; }
+.tabela--ligar .linha--erro td, .tabela--ligar .linha--erro th { background: var(--erro-fundo); }
+
+.portal-nome {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+}
+
+.acoes--passo { margin-top: var(--e4); }
+
+@media (max-width: 700px) {
+    .passo__topo { padding: var(--e3) var(--e4); }
+    .passo__corpo { padding: 0 var(--e4) var(--e4); }
+    .tabela--ligar th[scope="row"] { white-space: normal; }
+}

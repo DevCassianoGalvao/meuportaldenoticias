@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Site público dos portais (docs/10-site-dos-portais.md). Todos os domínios apontam para esta pasta;
  * o portal é escolhido pelo domínio. Rotas: / , /{editoria}/ , /{editoria}/{slug} , /busca , /pagina/{slug},
- * /feed , /sitemap.xml , /sitemap-noticias.xml , /robots.txt , /a/{id} , /v.gif , /fonte/{arquivo}.woff
+ * /feed , /sitemap.xml , /sitemap-noticias.xml , /robots.txt , /a/{id} , /v.gif , /fonte/{arquivo}.woff , /midia/{arquivo}
  */
 
 define('SEM_SESSAO', true);
@@ -33,6 +33,7 @@ if (str_starts_with(strtolower($hostBruto), 'www.')) {
 }
 
 $pid = (int) $portal['id'];
+Site::$dominio = (string) $portal['dominio'];
 $caminho = '/' . trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
 $partes = $caminho === '/' ? [] : explode('/', trim($caminho, '/'));
 
@@ -49,6 +50,26 @@ if ($caminho === '/v.gif') {
     header('Content-Type: image/gif');
     header('Cache-Control: no-store');
     echo base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+    exit;
+}
+if (($partes[0] ?? '') === 'midia' && count($partes) >= 3) {
+    // fotos, logos e anúncios pelo domínio do próprio portal (ver Site::urlMidia)
+    $arq = Site::arquivoMidia($pid, implode('/', array_slice($partes, 1)));
+    if (!$arq) {
+        http_response_code(404);
+        exit;
+    }
+    $tipos = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+    $mod = (int) filemtime($arq);
+    header('Content-Type: ' . ($tipos[strtolower(pathinfo($arq, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
+    header('Cache-Control: public, max-age=2592000');
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mod) . ' GMT');
+    if (strtotime((string) ($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? '')) === $mod) {
+        http_response_code(304);
+        exit;
+    }
+    header('Content-Length: ' . filesize($arq));
+    readfile($arq);
     exit;
 }
 if (count($partes) === 2 && $partes[0] === 'a') {

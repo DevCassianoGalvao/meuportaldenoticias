@@ -37,7 +37,7 @@ $contadores = ['mesa' => [$novas, ''], 'monitorar' => [$alertas, 'alerta']];
             <?php foreach ($PAGINAS as $slug => [$rotulo, $mostrar]): if (!$mostrar) { continue; } ?>
                 <li>
                     <a class="nav__item<?= $navegacao_ativa === $slug ? ' nav__item--ativo' : '' ?>"
-                       href="<?= e(rota($slug)) ?>"<?= $navegacao_ativa === $slug ? ' aria-current="page"' : '' ?>>
+                       href="<?= e($slug === 'ajuda' && !empty($ajuda_da_tela) ? rota('ajuda', ['t' => $ajuda_da_tela]) : rota($slug)) ?>"<?= $navegacao_ativa === $slug ? ' aria-current="page"' : '' ?>>
                         <?= icone($slug) ?>
                         <span class="nav__rotulo"><?= e($rotulo) ?></span>
                         <?php if (!empty($contadores[$slug][0])): ?>

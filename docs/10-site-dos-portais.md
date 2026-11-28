@@ -6,7 +6,7 @@ Pronto desde o início, mas só ativado nos portais com `tem_site = 1` e `domini
 
 - `site/index.php` (rotas), `site/tema/partes.php` (páginas), `site/tema/site.css` e `site.js` (só o menu e "Copiar link"), `app/Site/Site.php` (consultas, cache, imagem de compartilhamento, páginas-padrão).
 - **Tema:** cada portal pinta o mesmo tema com as cores dele e com a fonte de título dos cards, servida pelo próprio site em `/fonte/{arquivo}.woff` (mesma origem, sem depender do painel). Texto corrido numa serifa do sistema, que lê bem e não pesa. As cores de texto são escolhidas por contraste (4,5:1) a partir das cores do portal.
-- **Fotos e imagem de compartilhamento** vêm do endereço público do painel (`url_base`). A imagem 1200×630 é gerada na primeira visita à matéria e guardada em `uploads/og/`.
+- **Fotos, logo, anúncios e imagem de compartilhamento** saem pelo domínio do próprio portal, em `/midia/{caminho dentro de uploads}` (`Site::urlMidia` e `Site::arquivoMidia`). Nenhum site mostra o endereço do painel, que é o mesmo para todos e ligaria os portais entre si. A rota só entrega imagens (jpg, png, webp) que são do portal: o logo e os anúncios dele, as fotos das pautas que ele publicou no site e a imagem de compartilhamento das matérias dele. Cache de 30 dias no navegador. A imagem 1200×630 é gerada na primeira visita à matéria e guardada em `uploads/og/`.
 - **Anúncios:** as impressões são contadas pelo mesmo pixel da visita (`/v.gif?m=…&a=ids`), por isso continuam certas com a página em cache.
 - **Painel:** Portais › Editar › **Site** (ligar, domínio, frase, AdSense e Analytics), com as telas "Páginas do site" e "Anúncios". Ao ligar o site, as quatro páginas-padrão são criadas.
 - A versão vai para o site quando a primeira rede dela é publicada (`Meta\Publicador`), o que também apaga o cache do portal.
@@ -33,6 +33,7 @@ Pronto desde o início, mas só ativado nos portais com `tem_site = 1` e `domini
 | `/robots.txt` | Gerado, apontando os sitemaps |
 | `/a/{id}` | Clique em anúncio: conta e redireciona |
 | `/v.gif?m={versao_id}` | Contador de visita (pixel) |
+| `/midia/{caminho}` | Fotos, logo e anúncios do portal, servidos pelo domínio dele |
 
 **Conteúdo:** `versoes` do portal com `site_publicada_em` preenchido, com título, corpo, foto (`foto_local`, servida pela URL absoluta do painel), editoria e data.
 
@@ -58,7 +59,7 @@ Pronto desde o início, mas só ativado nos portais com `tem_site = 1` e `domini
 
 Ao ligar o site, o sistema cria rascunhos de quatro páginas, editáveis no painel:
 - Sobre / Expediente;
-- Contato (mostra o e-mail, sem formulário na primeira versão);
+- Contato (mostra `contato@{domínio do portal}`, sem formulário na primeira versão). As quatro páginas usam esse e-mail, nunca o do painel ou o do Brevo, para não identificar o dono nem ligar os portais entre si. A caixa pode ser criada no cPanel (Contas de e-mail) ou como encaminhamento gratuito na Cloudflare (Email Routing);
 - Política de privacidade (texto-modelo com o nome do portal, cookies e anúncios);
 - Anuncie.
 

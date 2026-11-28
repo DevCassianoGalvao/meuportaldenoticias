@@ -14,6 +14,7 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
 | 6 | Monitoramento e alertas | Sonnet | 09 |
 | 7 | Site dos portais | Sonnet | 10 |
 | 8 | Teste geral na hospedagem | Opus para revisar | todos |
+| 9 | Assistente de conexão, central de ajuda e revisão | Opus | 06, 08 |
 
 ---
 
@@ -123,3 +124,17 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
 - [x] Backup e restauração testados
   - `cron/backup.php` + `ferramentas/restaurar.php`: cópia, dados apagados, restauração e comparação tabela por tabela iguais (inclusive texto com aspas, ponto e vírgula, barra invertida, quebra de linha e emoji); arquivo corrompido recusado sem mexer no banco; ficam só os 4 últimos.
 - [x] `cron/limpeza.php` (estava no plano do cron e ainda não existia): fotos de pautas descartadas, cards de versões descartadas, logs e alertas antigos, cache do site.
+
+## Fase 9 — Assistente de conexão, central de ajuda e revisão
+- [x] Tela "Conectar redes" com os 6 passos e as conferências automáticas (`06`)
+- [x] `Meta\Conexao`: conferir o app, ler as permissões, pedir de novo, `tasks` das Páginas, sugestão de Página por nome e ligação em lote
+- [x] Links para o assistente em Ajustes › Meta, na aba Redes e na lista de Portais
+- [x] Central de ajuda com busca, tópicos de todas as telas e item contextual na navegação (`08`)
+- [x] Textos de redes sociais sem HTML nem Markdown (`Texto::paraRede`)
+- [x] Revisão do código atrás de erros, com testes de ponta a ponta
+- **Critério:** conectar 2 portais reais só pelo assistente, sem abrir outro documento, e achar na ajuda a resposta de cada tela.
+  - Verificado com a Meta simulada: app conferido e recusado, permissões recusadas e "Pedir as permissões de novo", sugestão de Página pelo nome, troca de Páginas entre dois portais, Página repetida, Página sem Instagram (o portal recusado fica como estava), busca da ajuda, links contextuais e celular.
+  - Revisão: fluxo completo (Escrever pauta, Gerar versões, Postar agora, editar agendada, Colar link, descartar e desfazer) e todos os crons num SQLite com as travas do modo estrito do MySQL (tamanho de cada VARCHAR, inteiro de verdade nas colunas INT e datas válidas), sem nenhuma recusa; todas as telas e crons de novo com o banco devolvendo tudo como texto (como o MySQL faz com somas), sem erro de tipo.
+  - Corrigido na revisão: erros da Meta chegavam em inglês; o bloqueio de login por IP valeria para todos atrás da Cloudflare; os sites mostravam o endereço do painel nas fotos e o e-mail do Brevo nas páginas, ligando os portais ao dono; não havia como recuperar a senha.
+  - **Falta:** o critério real, com o app da Meta e 2 portais de verdade.
+

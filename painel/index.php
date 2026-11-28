@@ -25,6 +25,8 @@ $PAGINAS = [
     'site-anuncios' => ['Anúncios', false],
     'monitorar' => ['Monitorar', true],
     'ajustes'   => ['Ajustes', true],
+    'conectar'  => ['Conectar redes', false],
+    'ajuda'     => ['Ajuda', true],
 ];
 
 $p = $_GET['p'] ?? 'mesa';
@@ -53,17 +55,24 @@ exigir_login();
 if ($p === 'meta-conectar' || $p === 'meta-retorno') {
     try {
         if ($p === 'meta-conectar') {
-            redirecionar(Meta\Conexao::urlLogin());
+            $_SESSION['meta_voltar'] = ($_GET['voltar'] ?? '') === 'conectar' ? 'conectar' : 'ajustes';
+            redirecionar(Meta\Conexao::urlLogin(($_GET['de_novo'] ?? '') === '1'));
         }
         if (isset($_GET['error'])) {
             throw new RuntimeException('A conexão foi cancelada no Facebook.');
         }
         $n = Meta\Conexao::concluir((string) ($_GET['code'] ?? ''), (string) ($_GET['state'] ?? ''));
-        flash('ok', 'Conectado: ' . $n . ($n === 1 ? ' Página encontrada.' : ' Páginas encontradas.') . ' Agora ligue cada portal à sua Página em Portais › Editar › Redes.');
+        $faltam = count(Meta\Conexao::permissoesFaltando());
+        $trecho = $faltam ? '#passo-5' : '#passo-6';
+        flash($faltam ? 'atencao' : 'ok', 'Conectado: ' . $n . ($n === 1 ? ' Página encontrada.' : ' Páginas encontradas.')
+            . ($faltam ? ' Mas ' . $faltam . ($faltam === 1 ? ' permissão ficou' : ' permissões ficaram') . ' sem autorizar. Veja o passo 5.' : ' Agora ligue cada portal à sua Página no passo 6.'));
     } catch (RuntimeException $e) {
         flash('erro', $e->getMessage());
+        $trecho = '#passo-5';
     }
-    redirecionar(rota('ajustes') . '#meta');
+    $voltar = $_SESSION['meta_voltar'] ?? 'conectar';
+    unset($_SESSION['meta_voltar']);
+    redirecionar($voltar === 'ajustes' ? rota('ajustes') . '#meta' : rota('conectar') . $trecho);
 }
 
 if (!isset($PAGINAS[$p])) {
@@ -75,7 +84,10 @@ if (!isset($PAGINAS[$p])) {
 require __DIR__ . '/paginas/_componentes.php';
 
 $titulo_pagina = $PAGINAS[$p][0];
-$navegacao_ativa = ['portal' => 'portais', 'fonte' => 'fontes', 'site-paginas' => 'portais', 'site-anuncios' => 'portais'][$p] ?? $p;
+$navegacao_ativa = ['portal' => 'portais', 'fonte' => 'fontes', 'site-paginas' => 'portais', 'site-anuncios' => 'portais', 'conectar' => 'ajustes'][$p] ?? $p;
+// tópico de ajuda da tela atual: o item "Ajuda" da navegação abre direto nele
+$ajuda_da_tela = ['mesa' => 'mesa', 'agenda' => 'agenda', 'portais' => 'portais', 'portal' => 'portal', 'fontes' => 'fontes', 'fonte' => 'fontes',
+    'site-paginas' => 'site', 'site-anuncios' => 'site', 'monitorar' => 'monitorar', 'ajustes' => 'ajustes', 'conectar' => 'conectar-redes'][$p] ?? null;
 
 ob_start();
 require __DIR__ . '/paginas/' . $p . '.php';

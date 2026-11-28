@@ -70,7 +70,7 @@ function site_cabeca(array $portal, array $meta): void
     $titulo = $meta['titulo'] ?? $portal['nome'];
     $desc = $meta['descricao'] ?? ($portal['site_slogan'] ?: ($portal['descricao'] ?: 'Notícias de ' . $portal['cidade']));
     $canon = $meta['canonical'] ?? ('https://' . $portal['dominio'] . '/');
-    $logo = $portal['logo'] ? url_publica('uploads/' . $portal['logo']) : null;
+    $logo = $portal['logo'] ? Site::urlMidia($portal['logo']) : null;
     $editorias = Site::editorias((int) $portal['id']);
     $GLOBALS['__site_anuncios'] = [];
     $GLOBALS['__site_versao'] = (int) ($meta['versao_id'] ?? 0);
@@ -182,7 +182,7 @@ function site_anuncio(array $portal, string $posicao): void
         echo (string) $a['codigo']; // HTML do AdSense ou parceiro, colado pelo dono do portal
     } elseif ($a['imagem']) {
         [$l, $h] = @getimagesize(caminho_upload($a['imagem'])) ?: [728, 90];
-        echo '<a href="/a/' . (int) $a['id'] . '" rel="sponsored noopener" target="_blank"><img src="' . e(url_publica('uploads/' . $a['imagem'])) . '" alt="' . e($a['nome']) . '" width="' . (int) $l . '" height="' . (int) $h . '" loading="lazy"></a>';
+        echo '<a href="/a/' . (int) $a['id'] . '" rel="sponsored noopener" target="_blank"><img src="' . e(Site::urlMidia($a['imagem'])) . '" alt="' . e($a['nome']) . '" width="' . (int) $l . '" height="' . (int) $h . '" loading="lazy"></a>';
     }
     echo '</aside>';
 }
@@ -334,7 +334,7 @@ function site_materia(array $portal, string $editoria, string $slug): void
     $url = Site::urlMateria($portal, $m);
     $titulo = Site::titulo($m);
     $og = Site::imagemOg($m);
-    $logo = $portal['logo'] ? url_publica('uploads/' . $portal['logo']) : null;
+    $logo = $portal['logo'] ? Site::urlMidia($portal['logo']) : null;
     $jsonld = [
         '@context' => 'https://schema.org', '@type' => 'NewsArticle',
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],

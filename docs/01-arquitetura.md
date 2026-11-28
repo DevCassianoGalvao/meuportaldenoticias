@@ -63,7 +63,9 @@ rede/
 │   ├── Versoes.php            gerar, editar, fotos e bloqueios das versões
 │   ├── Monitor.php            consultas da tela Monitorar
 │   ├── Backup.php             cópia e restauração do banco sem mysqldump
+│   ├── Ajuda.php              lê os tópicos de ajuda/ e converte o Markdown pequeno em HTML
 │   └── Site/                  roteamento e consultas do site público
+├── ajuda/                     textos da central de ajuda (NN-slug.md), fora da raiz pública
 ├── cron/
 │   ├── coletar.php            a cada 5 min
 │   ├── publicar.php           a cada 1–2 min

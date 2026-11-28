@@ -39,7 +39,11 @@ Pares chave/valor. Os valores com prefixo `enc1:` estão criptografados. Leitura
 | `meta_app_secret` | **sim** | Segredo do app |
 | `meta_versao_api` | não | Ex.: `v25.0` |
 | `meta_token_usuario` | **sim** | Token longo do usuário (usado para listar Páginas) |
-| `meta_token_expira_em` | não | Data de expiração do token do usuário |
+| `meta_token_expira` | não | Data de expiração do token do usuário |
+| `meta_usuario_nome` | não | Nome da conta do Facebook conectada |
+| `meta_contas` | **sim** | JSON com as Páginas, os Instagrams, as tarefas (`tasks`) e os tokens de Página encontrados no login |
+| `meta_app_nome` / `meta_app_conferido_id` | não | Nome do app conferido pelo assistente de conexão e o ID que foi conferido |
+| `meta_permissoes_faltando` | não | JSON com as permissões recusadas no último login |
 | `brevo_chave` | **sim** | Chave de API do Brevo |
 | `brevo_remetente_email` / `brevo_remetente_nome` | não | `contato@cassianogalvao.com.br` / nome exibido |
 | `alerta_email_destino` | não | `cassianogalvao2020@gmail.com` |

@@ -551,6 +551,8 @@
 .aviso--ok { border-left-color: var(--ok); background: var(--ok-fundo); color: #1F5C39; }
 .aviso--erro { border-left-color: var(--erro); background: var(--erro-fundo); color: #8F261D; }
 .aviso--atencao { border-left-color: var(--atencao); background: var(--atencao-fundo); color: var(--atencao); }
+.aviso--lapis { border-left-color: var(--lapis); background: var(--lapis-fundo); color: var(--grafite); }
+.aviso > p + p, .aviso > p + ul, .aviso > ul + p { margin-top: var(--e2); }
 
 .avisos {
     margin-bottom: var(--e4);

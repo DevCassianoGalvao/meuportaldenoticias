@@ -91,6 +91,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 cfg_salvar('meta_app_id', $appId);
                 salvar_segredo('meta_app_secret', 'meta_app_secret');
                 cfg_salvar('meta_versao_api', $versao);
+                if ((string) cfg('meta_app_id', '') !== '' && cfg('meta_app_secret') !== null) {
+                    try {
+                        Meta\Conexao::conferirApp();
+                    } catch (RuntimeException $e) {
+                        flash('atencao', $e->getMessage());
+                    }
+                }
                 flash('ok', 'Ajustes da Meta salvos.');
                 break;
 
@@ -275,7 +282,11 @@ $scripts_extras = ['assets/js/ajustes.js'];
         <form method="post" class="formulario">
             <div class="painel__corpo formulario">
                 <?= csrf_campo() ?><input type="hidden" name="acao" value="salvar_meta">
-                <p class="ajuda">Dados do app criado em developers.facebook.com. O passo a passo está em docs/11-hospedagem-e-instalacao.md.</p>
+                <div class="aviso aviso--lapis">
+                    <p><strong>Primeira vez?</strong> O assistente leva você passo a passo, do app na Meta até cada portal publicando, e confere tudo sozinho.</p>
+                    <p><a class="botao botao--primario" href="<?= e(rota('conectar')) ?>">Abrir o assistente de conexão</a></p>
+                </div>
+                <p class="ajuda">Dados do app criado em developers.facebook.com.</p>
                 <div class="grade-campos">
                     <div class="campo">
                         <label for="c-meta_app_id">ID do app</label>
@@ -306,7 +317,7 @@ $scripts_extras = ['assets/js/ajustes.js'];
             <?php else: ?>
                 <p class="ajuda">Salve o ID e a chave do app e clique no botão. Na tela do Facebook, marque todas as Páginas da rede e autorize.</p>
             <?php endif; ?>
-            <p><a class="botao<?= $nomeMeta ? '' : ' botao--primario' ?>" href="<?= e(rota('meta-conectar')) ?>"><?= $nomeMeta ? 'Conectar com Facebook de novo' : 'Conectar com Facebook' ?></a></p>
+            <p><a class="botao" href="<?= e(rota('meta-conectar')) ?>"><?= $nomeMeta ? 'Conectar com Facebook de novo' : 'Conectar com Facebook' ?></a></p>
             <?php if ($contasMeta): ?>
                 <ul class="contas-meta">
                 <?php foreach ($contasMeta as $c): $ligado = Db::val('SELECT nome FROM portais WHERE fb_page_id = ?', [$c['id']]); ?>

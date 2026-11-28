@@ -71,6 +71,9 @@ $conexao = [
         <a class="botao botao--primario" href="<?= e(rota('portal')) ?>">Novo portal</a>
     </div>
 </header>
+<?php if (!$verArquivados): $semConexao = (int) Db::val("SELECT COUNT(*) FROM portais WHERE arquivado_em IS NULL AND (fb_page_id IS NULL OR conexao_status <> 'ok')"); if ($semConexao > 0): ?>
+<p class="aviso aviso--atencao"><?= $semConexao === 1 ? '1 portal ainda não publica' : $semConexao . ' portais ainda não publicam' ?> no Instagram e no Facebook. <a href="<?= e(rota('conectar')) ?>">Abrir o assistente de conexão</a></p>
+<?php endif; endif; ?>
 
 <section class="painel">
 <?php if (!$portais): ?>

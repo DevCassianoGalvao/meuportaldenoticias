@@ -234,9 +234,9 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
                                     </option>
                                 <?php endforeach; ?>
                             </select>
-                            <p class="campo__ajuda">Ao salvar o portal, o sistema liga a Página e testa a conexão.</p>
+                            <p class="campo__ajuda">Ao salvar o portal, o sistema liga a Página e testa a conexão. Para ligar vários portais de uma vez, use o <a href="<?= e(rota('conectar')) ?>#passo-6">assistente de conexão</a>.</p>
                         <?php else: ?>
-                            <p class="campo__ajuda">Primeiro conecte com o Facebook em <a href="<?= e(rota('ajustes')) ?>#meta">Ajustes › Meta</a>. As Páginas aparecem aqui depois.</p>
+                            <p class="campo__ajuda">Ainda não há Páginas. O <a href="<?= e(rota('conectar')) ?>">assistente de conexão</a> mostra o caminho, do app na Meta até ligar este portal.</p>
                         <?php endif; ?>
                     </div>
                     <?php if ($portal['fb_page_id']): ?>
@@ -254,7 +254,7 @@ $statusCon = ['ok' => ['Conectado', 'ok'], 'erro' => ['Erro na conexão', 'erro'
                 <?= opcao('tem_site', 'Este portal tem site', $valores, 'As notícias aprovadas também saem no site, no mesmo horário do feed do Instagram, e a legenda ganha o "Leia mais" com o link.') ?>
                 <div class="grade-campos">
                     <?= campo('dominio', 'Domínio', $valores, $erros, ['maxlength' => 190, 'placeholder' => 'friburgoagora.com.br',
-                        'ajuda' => 'Sem https e sem www. No cPanel, crie o domínio com a raiz na pasta site/ da rede (docs/11).']) ?>
+                        'ajuda' => 'Sem https e sem www. No cPanel, crie o domínio com a raiz na pasta site/ da rede. Passo a passo na ajuda, em "Site dos portais".']) ?>
                     <?= campo('site_slogan', 'Frase do site', $valores, $erros, ['maxlength' => 160, 'placeholder' => 'As notícias de Nova Friburgo']) ?>
                     <?= campo('adsense_cliente', 'Google AdSense', $valores, $erros, ['maxlength' => 40, 'placeholder' => 'ca-pub-…', 'ajuda' => 'Opcional. Só o código do cliente.']) ?>
                     <?= campo('analytics_id', 'Google Analytics', $valores, $erros, ['maxlength' => 40, 'placeholder' => 'G-…', 'ajuda' => 'Opcional.']) ?>

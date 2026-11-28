@@ -118,9 +118,47 @@ final class Site
         return 'https://' . $portal['dominio'] . '/' . $m['editoria_slug'] . '/' . $m['slug'];
     }
 
+    /** Domínio do portal que está sendo servido (site/index.php preenche). */
+    public static string $dominio = '';
+
+    /**
+     * Endereço de um arquivo de uploads/ pelo domínio do próprio portal (/midia/...).
+     * Assim nenhum site mostra o endereço do painel, que é o mesmo para todos e ligaria os portais entre si.
+     */
+    public static function urlMidia(string $rel): string
+    {
+        return self::$dominio !== '' ? 'https://' . self::$dominio . '/midia/' . $rel : url_publica('uploads/' . $rel);
+    }
+
     public static function urlFoto(?string $local): ?string
     {
-        return $local ? url_publica('uploads/' . $local) : null;
+        return $local ? self::urlMidia($local) : null;
+    }
+
+    /**
+     * Caminho do arquivo que /midia/{rel} pode entregar para este portal, ou null.
+     * Só imagens, só dentro de uploads/ e só o que é deste portal: o logo e os anúncios dele,
+     * as fotos de pautas que ele publicou no site e a imagem de compartilhamento das matérias dele.
+     */
+    public static function arquivoMidia(int $portalId, string $rel): ?string
+    {
+        if (!preg_match('~^[A-Za-z0-9/._-]{1,200}$~', $rel) || str_contains($rel, '..') || !preg_match('~\.(jpe?g|png|webp)$~i', $rel)) {
+            return null;
+        }
+        $permitido = match (true) {
+            (bool) preg_match('~^portais/(\d+)/~', $rel, $m) => (int) $m[1] === $portalId,
+            (bool) preg_match('~^pautas/(\d+)/[^/]+$~', $rel, $m) => (bool) \Db::val(
+                'SELECT 1 FROM versoes WHERE pauta_id = ? AND portal_id = ? AND site_publicada_em IS NOT NULL', [(int) $m[1], $portalId]),
+            (bool) preg_match('~^og/(\d+)-[a-f0-9]{8}\.jpg$~', $rel, $m) => (bool) \Db::val(
+                'SELECT 1 FROM versoes WHERE id = ? AND portal_id = ? AND site_publicada_em IS NOT NULL', [(int) $m[1], $portalId]),
+            default => (bool) \Db::val('SELECT 1 FROM versoes WHERE foto_local = ? AND portal_id = ? AND site_publicada_em IS NOT NULL', [$rel, $portalId]),
+        };
+        if (!$permitido) {
+            return null;
+        }
+        $base = realpath(PASTA_PAINEL . '/uploads');
+        $arq = realpath(PASTA_PAINEL . '/uploads/' . $rel);
+        return $base && $arq && str_starts_with($arq, $base . DIRECTORY_SEPARATOR) && is_file($arq) ? $arq : null;
     }
 
     public static function titulo(array $m): string
@@ -186,7 +224,7 @@ final class Site
             imagedestroy($img);
             imagedestroy($novo);
         }
-        return url_publica('uploads/' . $rel);
+        return self::urlMidia($rel);
     }
 
     /* ---------- Cache de página (2 minutos) ---------- */
@@ -245,7 +283,8 @@ final class Site
     {
         $nome = e($portal['nome']);
         $cidade = e(trim(($portal['cidade'] ?? '') . (!empty($portal['uf']) ? '/' . $portal['uf'] : '')));
-        $email = e((string) cfg('brevo_remetente_email', 'contato@cassianogalvao.com.br'));
+        // e-mail do próprio domínio do portal: o do painel identificaria o dono e ligaria os portais entre si
+        $email = !empty($portal['dominio']) ? e('contato@' . $portal['dominio']) : '[preencha com o e-mail de contato]';
         $paginas = [
             'sobre' => ['Sobre o ' . $portal['nome'], "<p>O $nome é um portal de notícias de $cidade. Publicamos o que acontece na cidade, com informação apurada e linguagem direta.</p><h2>Expediente</h2><p>Edição: [preencha com o nome do responsável].</p>"],
             'contato' => ['Contato', "<p>Fale com a redação do $nome pelo e-mail <strong>$email</strong>.</p><p>Envie sugestões de pauta, correções e pedidos de crédito de foto.</p>"],

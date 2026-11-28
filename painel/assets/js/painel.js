@@ -109,6 +109,33 @@
         });
     });
 
+    /* ---------- Endereço com #trecho abre o bloco recolhido (passos do assistente) ---------- */
+    var abrirTrecho = function () {
+        var alvo = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+        if (alvo && alvo.tagName === 'DETAILS') { alvo.open = true; alvo.scrollIntoView({ block: 'start' }); }
+    };
+    abrirTrecho();
+    window.addEventListener('hashchange', abrirTrecho);
+
+    /* ---------- Copiar um valor (assistente de conexão) ---------- */
+    document.querySelectorAll('[data-copiar]').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            var campo = document.querySelector(botao.dataset.copiar);
+            if (!campo || !campo.value) { return; }
+            var pronto = function () {
+                var antes = botao.textContent;
+                botao.textContent = 'Copiado';
+                setTimeout(function () { botao.textContent = antes; }, 1600);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(campo.value).then(pronto, function () { campo.select(); });
+            } else {
+                campo.select();
+                try { if (document.execCommand('copy')) { pronto(); } } catch (e) { /* o texto fica selecionado para copiar à mão */ }
+            }
+        });
+    });
+
     /* ---------- Filtros que se aplicam ao mudar ---------- */
     document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (campo) {
         campo.addEventListener('change', function () { campo.form.submit(); });

@@ -42,7 +42,23 @@ Servidor: GET /me/accounts?fields=id,name,access_token,picture,
   - O token de Página obtido a partir de um token longo de usuário **não expira**, mas deixa de valer se a senha for trocada, a permissão revogada ou a Página removida do app.
   - O token de usuário (60 dias) só é necessário para **listar** contas. Quando estiver perto de vencer, o painel mostra "Reconecte com o Facebook para listar contas novas". As publicações não param.
 - **Página sem Instagram ligado:** a lista mostra "Esta Página não tem Instagram comercial ligado" e o link da ajuda.
+- **Ligar vários portais de uma vez:** pelo assistente de conexão (abaixo).
 - **Botão "Testar conexão"** por portal: lê `GET /{page_id}?fields=name` e `GET /{ig_user_id}?fields=username`.
+
+## Assistente de conexão (tela "Conectar redes", `?p=conectar`)
+
+A conexão é a parte mais difícil para o dono, então ela tem uma tela própria. A tela segue a mesma ordem do passo a passo e confere sozinha o que dá para conferir. Cada passo mostra um estado: **Feito**, **Falta** ou **Atenção**, sempre com texto e ícone. O primeiro passo que não está feito vem aberto; os outros ficam recolhidos.
+
+1. **Endereço do painel.** Confere se `url_base` começa com `https://` e se não é `localhost` nem um IP. Sem isso, o Facebook não volta do login e o Instagram não baixa os cards. Se estiver errado, explica como ajustar o `config.php`.
+2. **Suas contas na Meta.** Lista o que precisa existir: uma Página do Facebook por portal e um Instagram profissional **do tipo Empresa** ligado a cada Página. Esse passo fica Feito sozinho quando o passo 5 encontrar as Páginas, todas com Instagram. Página sem Instagram deixa o passo em Atenção, com o nome dela.
+3. **Criar o app na Meta.** Roteiro com os rótulos atuais do site da Meta: Criar app › Outro › Empresa › nome e e-mail › produto **Instagram** com "Configuração da API com Login do Facebook" › produto **Login do Facebook para Empresas**, com o endereço de retorno em "URIs de redirecionamento do OAuth válidos". Os valores que o dono precisa colar (endereço de retorno, domínio do app e endereço da política de privacidade) aparecem prontos, com botão "Copiar". O app fica em modo de desenvolvimento: só serve às contas de quem tem função no app, o que dispensa a análise da Meta.
+4. **ID e chave do app.** Os dois campos (os mesmos de Ajustes › Meta) e o botão **"Salvar e conferir"**. O sistema confere o par com `GET /{app_id}?fields=id,name` usando o token do app (`{app_id}|{chave}`). Deu certo: guarda `meta_app_nome` e o passo fica Feito ("App Rede de Portais conferido"). Deu errado: "O ID ou a chave do app não conferem. Copie de novo em Configurações do app › Básico."
+5. **Conectar com Facebook.** O mesmo botão de sempre. Na volta, o sistema lê `GET /me/permissions` e guarda em `meta_permissoes_faltando` as permissões recusadas ou que não vieram. Se faltar alguma, o passo fica em Atenção, explica cada permissão em palavras simples (por exemplo, "publicar nas Páginas") e mostra **"Pedir as permissões de novo"**, que abre o login com `auth_type=rerequest`. Se a conexão vence em menos de 7 dias, o passo também fica em Atenção.
+6. **Ligar os portais.** Uma tabela com todos os portais ativos e, para cada um, um seletor de Página (com o @ do Instagram ao lado). Quando o portal ainda não tem Página, o seletor já vem com a sugestão de nome mais parecido (mesma comparação de palavras da deduplicação, a partir de 0,5). Um botão só, **"Ligar e testar"**, liga todas as linhas que mudaram e testa cada uma; o resultado aparece na própria linha. Páginas com problema aparecem com o motivo: sem Instagram comercial ligado, ou sem permissão para publicar (o campo `tasks` de `/me/accounts` não tem `CREATE_CONTENT`).
+
+**Onde a tela aparece:** item "Conectar redes" em Ajustes › Meta (no topo, como botão principal), na aba Redes de um portal sem conexão e no aviso da lista de Portais quando algum portal ativo está sem conexão.
+
+**Chamadas novas:** `app` (`GET /{app_id}` com o token do app) e `permissoes` (`GET /me/permissions`). `contas` passa a pedir também `tasks`. As duas existem no modo simulado; `testes/respostas/meta/permissoes.json` simula permissões recusadas.
 
 ## Publicação (`cron/publicar.php` + `Meta\Publicador`)
 

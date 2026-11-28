@@ -1,0 +1,104 @@
+/* Central de ajuda: índice com busca à esquerda, tópico à direita. */
+.ajuda-central {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--e6);
+    align-items: start;
+}
+
+.ajuda-indice {
+    position: sticky;
+    top: var(--e4);
+}
+
+.ajuda-indice__seletor { display: none; }
+
+.ajuda-indice__lista {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--e4);
+    border-top: 1px solid var(--filete);
+}
+
+.ajuda-indice__lista li { border-bottom: 1px solid var(--filete); }
+
+.ajuda-indice__lista a {
+    display: block;
+    padding: var(--e2) var(--e2);
+    color: var(--grafite);
+    text-decoration: none;
+    min-height: 36px;
+}
+
+.ajuda-indice__lista a:hover { background: var(--luz); }
+
+.ajuda-indice__lista a[aria-current="page"] {
+    font-weight: 600;
+    color: var(--lapis-texto);
+    box-shadow: inset 3px 0 0 var(--lapis);
+    background: var(--luz);
+}
+
+.vazio-curto {
+    margin-top: var(--e3);
+    color: var(--grafite-claro);
+}
+
+.ajuda-texto {
+    padding: var(--e6) var(--e8) var(--e8);
+    max-width: 78ch;
+    line-height: 1.6;
+}
+
+.ajuda-texto__titulo {
+    font-size: var(--t-titulo);
+    line-height: 1.2;
+}
+
+.ajuda-texto__secoes {
+    margin-top: var(--e3);
+    padding-bottom: var(--e4);
+    border-bottom: 1px solid var(--filete);
+    color: var(--grafite-claro);
+}
+
+.ajuda-texto h2:not(.ajuda-texto__titulo) {
+    font-size: var(--t-grande);
+    line-height: 1.2;
+    margin-top: var(--e8);
+    scroll-margin-top: var(--e4);
+}
+
+.ajuda-texto h3 {
+    font-size: var(--t-medio);
+    margin-top: var(--e6);
+    scroll-margin-top: var(--e4);
+}
+
+.ajuda-texto p, .ajuda-texto ul, .ajuda-texto ol { margin-top: var(--e3); }
+.ajuda-texto ul, .ajuda-texto ol { padding-left: 1.4em; }
+.ajuda-texto li + li { margin-top: var(--e1); }
+
+.ajuda-texto code {
+    padding: 1px 4px;
+    border-radius: var(--r-campo);
+    background: var(--vidro);
+    font-size: 0.92em;
+}
+
+.ajuda-texto__dica {
+    padding: var(--e3) var(--e4);
+    border-left: 4px solid var(--lapis);
+    background: var(--lapis-fundo);
+    border-radius: 0 var(--r-campo) var(--r-campo) 0;
+}
+
+@media (max-width: 860px) {
+    .ajuda-central { grid-template-columns: minmax(0, 1fr); }
+    .ajuda-indice { position: static; }
+    .ajuda-indice__lista { display: none; }
+    .ajuda-indice__seletor { display: grid; gap: var(--e1); margin-top: var(--e3); }
+    .ajuda-indice__lista--buscando { display: block; }
+    .ajuda-texto { padding: var(--e4); }
+    .ajuda-texto__titulo { font-size: var(--t-grande); }
+}

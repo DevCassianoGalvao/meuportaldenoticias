@@ -154,6 +154,15 @@ As ações têm o mesmo nome do começo ao fim do fluxo.
    - Senha.
    - Registro (logs com filtros).
 
+8. **Conectar redes** (`?p=conectar`): o assistente de conexão com a Meta, descrito em `06-meta-instagram-facebook.md`. Os seis passos são uma sequência real, por isso são numerados. Cada passo é um bloco com o número, o título, o estado (etiqueta com ícone e texto) e o conteúdo, que recolhe quando o passo está Feito.
+9. **Ajuda** (`?p=ajuda`): a central de ajuda.
+   - Item "Ajuda" na navegação, por último. Ele abre o tópico da tela em que o dono está (na Agenda, abre "Agenda e horários"). No celular, o item fica na barra inferior com o rótulo curto "Ajuda".
+   - Duas colunas: à esquerda, o campo "Buscar na ajuda" e a lista de tópicos; à direita, o tópico aberto. No celular, a lista vira um seletor no topo.
+   - A busca filtra os tópicos pelo texto inteiro, sem diferenciar acentos, e mostra quantos tópicos têm a palavra.
+   - Os textos ficam em `ajuda/NN-slug.md`, fora da raiz pública, num Markdown pequeno (títulos `##` e `###`, parágrafos, listas, `**negrito**`, `` `código` ``, `> dica` e links). Links `tela:mesa` levam à tela do painel e `ajuda:slug` a outro tópico. Tudo passa por `e()` antes de virar HTML (`app/Ajuda.php`).
+   - Os textos explicam para que serve cada coisa e o passo a passo, com as palavras dos botões entre aspas, iguais às da tela. Mesmo vocabulário desta seção.
+   - Telas com conceitos difíceis têm também um link "Como funciona" que abre o trecho certo: Aparência, seletores da fonte, Meta e Site.
+
 ## Qualidade mínima
 
 - Funciona em telas a partir de 360 px.

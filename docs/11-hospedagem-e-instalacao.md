@@ -98,3 +98,14 @@ Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra 
 - Só `painel/` e `site/` são raízes de domínio. `app/`, `cron/`, `database/`, `storage/` e `config.php` ficam fora do alcance do navegador.
 - `painel/.htaccess` força HTTPS e bloqueia as partes internas (`paginas/` e arquivos começados com `_`); `painel/uploads/.htaccess` impede rodar qualquer script enviado; `site/.htaccess` só deixa rodar o `index.php`.
 - Deixe `debug` como `false` no `config.php` e o modo simulado todo desligado.
+
+## 14. Cloudflare (opcional)
+O painel e os sites funcionam atrás da Cloudflare. Para o servidor não aparecer e nada quebrar:
+1. **Coloque o domínio na Cloudflare antes** de apontá-lo para a Napoleon. Assim o IP do servidor nunca fica no histórico de DNS.
+2. Registros do painel e dos sites com a **nuvem laranja** (proxy). Não crie registros com nuvem cinza que apontem para o IP do servidor (`mail`, `ftp`, `cpanel`, `webmail`): eles mostram o IP. Para o e-mail `contato@` dos sites, use o **Email Routing** da Cloudflare, que encaminha para a sua caixa sem passar pelo servidor.
+3. **SSL/TLS:** modo **Completo (estrito)**. O AutoSSL do cPanel dá o certificado que esse modo pede.
+4. **Desligue o Rocket Loader** (Velocidade › Otimização): ele mexe nos scripts do painel.
+5. **Deixe desligados o Bot Fight Mode e o modo "Estou sob ataque"** no domínio do painel: a Meta baixa os cards pelo painel e seria bloqueada. Nos sites, eles também atrapalham a prévia dos links no WhatsApp e no Facebook.
+6. O painel já reconhece o IP real de quem acessa (cabeçalho `CF-Connecting-IP`, aceito só quando a conexão vem de uma faixa da Cloudflare). O bloqueio de login por tentativas continua valendo por pessoa, e não para todo mundo que passa pelo mesmo servidor da Cloudflare.
+7. Os sites servem fotos, logos e anúncios pelo próprio domínio (`/midia/…`), sem mostrar o endereço do painel.
+
