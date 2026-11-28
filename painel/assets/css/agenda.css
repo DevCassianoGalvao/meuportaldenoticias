@@ -1,0 +1,229 @@
+/* Agenda: linha do tempo do dia (uma faixa por portal) e a mesma agenda em lista. */
+
+.agenda {
+    padding: var(--e6);
+}
+
+.linha {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+}
+
+.linha__regua {
+    position: relative;
+    height: 20px;
+    margin-left: 180px;
+    font-size: var(--t-pequeno);
+    font-variant-numeric: tabular-nums;
+    color: var(--grafite-claro);
+}
+
+.linha__regua span {
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.linha__regua span:first-child {
+    transform: none;
+}
+
+.faixa {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--e3);
+}
+
+.faixa__nome {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.faixa__trilho {
+    position: relative;
+    height: 40px;
+    border-radius: var(--r-campo);
+    background: repeating-linear-gradient(to right, transparent 0, transparent calc(100% / 8 - 1px), var(--filete) calc(100% / 8 - 1px), var(--filete) calc(100% / 8));
+    background-color: var(--vidro);
+}
+
+/* linha vertical do horário atual */
+.faixa__trilho::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: var(--agora);
+    width: 2px;
+    background: var(--erro);
+}
+
+.faixa__janela {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--luz);
+    box-shadow: inset 0 0 0 1px var(--filete);
+}
+
+.post {
+    position: absolute;
+    top: 6px;
+    z-index: 1;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: var(--r-card);
+    background: var(--lapis);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: var(--t-pequeno);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 20px;
+    transform: translateX(-50%);
+    box-shadow: var(--sombra-copia);
+    cursor: pointer;
+}
+
+.post:hover,
+.post:focus-visible {
+    z-index: 2;
+    outline: 2px solid var(--grafite);
+    outline-offset: 2px;
+}
+
+.post--publicado {
+    background: var(--ok);
+}
+
+.post--erro {
+    background: var(--erro);
+}
+
+.agenda__lista-titulo {
+    margin-top: var(--e8);
+}
+
+.lista-posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--filete);
+}
+
+.lista-posts__botao {
+    display: grid;
+    grid-template-columns: 56px 180px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--e3);
+    width: 100%;
+    padding: var(--e3) var(--e2);
+    border: 0;
+    border-bottom: 1px solid var(--filete);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lista-posts__botao:hover {
+    background: #FFFFFF;
+}
+
+.lista-posts__hora {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.lista-posts__portal {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    font-weight: 600;
+}
+
+.lista-posts__titulo {
+    font-family: var(--fonte-noticia);
+    font-weight: 600;
+}
+
+.detalhe__grade {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--e4);
+}
+
+.detalhe__card {
+    width: 100%;
+    border-radius: var(--r-card);
+    box-shadow: var(--sombra-copia);
+}
+
+.detalhe__titulo {
+    margin: 0 0 var(--e3);
+    font-family: var(--fonte-noticia);
+    font-size: var(--t-medio);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.detalhe__redes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    margin: 0 0 var(--e3);
+    padding: 0;
+    list-style: none;
+}
+
+.detalhe__legenda {
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: normal;
+}
+
+.detalhe__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2);
+}
+
+@media (max-width: 960px) {
+    .linha {
+        display: none;
+    }
+
+    .agenda {
+        padding: var(--e4);
+    }
+
+    .agenda__lista-titulo {
+        margin-top: 0;
+    }
+
+    .lista-posts__botao {
+        grid-template-columns: 48px minmax(0, 1fr);
+    }
+
+    .lista-posts__titulo,
+    .lista-posts__botao .chips {
+        grid-column: 2;
+    }
+
+    .detalhe__grade {
+        grid-template-columns: 1fr;
+    }
+
+    .detalhe__card {
+        max-width: 220px;
+    }
+}

@@ -1,0 +1,674 @@
+/* Mesa: fila, pauta aberta, folha de contato (mesa de luz), gaveta e agendamento. Design: docs/08-painel-e-design.md */
+
+.mesa {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: var(--e4);
+    align-items: start;
+}
+
+/* ---------- Fila ---------- */
+
+.fila {
+    position: sticky;
+    top: var(--e4);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 2 * var(--e4));
+    overflow: hidden;
+}
+
+.fila__abas {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: var(--e3) var(--e3) 0;
+    border-bottom: 1px solid var(--filete);
+}
+
+.fila__aba {
+    flex: none;
+    padding: var(--e2) 10px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    color: var(--grafite-claro);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fila__aba--ativa {
+    border-bottom-color: var(--lapis);
+    color: var(--grafite);
+}
+
+.fila__contagem {
+    font-variant-numeric: tabular-nums;
+    color: var(--lapis-texto);
+}
+
+.fila__filtros {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--e2);
+    padding: var(--e3);
+    border-bottom: 1px solid var(--filete);
+}
+
+.fila__filtros select {
+    min-width: 0;
+    font-size: 0.9rem;
+}
+
+.fila__lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.fila__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    padding: var(--e3) var(--e4);
+    border-bottom: 1px solid var(--filete);
+    border-left: 3px solid transparent;
+    color: var(--grafite);
+    text-decoration: none;
+}
+
+.fila__item:hover {
+    background: #FFFFFF;
+}
+
+.fila__item--aberta {
+    border-left-color: var(--lapis);
+    background: #FFFFFF;
+}
+
+.fila__titulo {
+    font-family: var(--fonte-noticia);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.fila__meta {
+    font-size: var(--t-pequeno);
+    color: var(--grafite-claro);
+}
+
+.vazio--fila {
+    padding: var(--e6) var(--e4);
+}
+
+/* ---------- Pauta aberta ---------- */
+
+.pauta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e4);
+    padding: var(--e6);
+    min-width: 0;
+}
+
+.pauta__voltar {
+    display: none;
+}
+
+.pauta__cabeca {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+}
+
+.pauta__titulo {
+    margin: 0;
+    max-width: 30em;
+    font-family: var(--fonte-noticia);
+    font-size: var(--t-grande);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.pauta__meta {
+    margin: 0;
+    color: var(--grafite-claro);
+}
+
+.original {
+    border: 1px solid var(--filete);
+    border-radius: var(--r-campo);
+    background: #FFFFFF;
+}
+
+.original summary {
+    padding: var(--e2) var(--e3);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.original__texto {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 0 var(--e4) var(--e2);
+    font-family: var(--fonte-noticia);
+    line-height: 1.6;
+}
+
+.original__texto p {
+    max-width: 68ch;
+}
+
+/* ---------- Fotos ---------- */
+
+.fotos__cabeca {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    margin-bottom: var(--e2);
+}
+
+.fotos__cabeca h3 {
+    margin: 0;
+    font-size: var(--t-base);
+}
+
+.fotos__lista {
+    display: flex;
+    gap: var(--e2);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+}
+
+.fotos__item {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--t-pequeno);
+    color: var(--grafite-claro);
+}
+
+.fotos__item img {
+    display: block;
+    width: 112px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: var(--r-card);
+    box-shadow: var(--sombra-copia);
+}
+
+.fotos__escolher {
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--r-campo);
+    background: none;
+    cursor: pointer;
+}
+
+.fotos__escolher[aria-pressed="true"] {
+    border-color: var(--lapis);
+}
+
+.fotos__lista--escolha .fotos__item img {
+    width: 88px;
+    height: 66px;
+}
+
+.botao--arquivo {
+    cursor: pointer;
+}
+
+/* ---------- Geração ---------- */
+
+.geracao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e4);
+    padding: var(--e4);
+    border: 1px solid var(--filete);
+    border-radius: var(--r-painel);
+    background: var(--luz);
+}
+
+.geracao__portais {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.geracao__portais legend {
+    margin-bottom: var(--e2);
+    font-weight: 600;
+}
+
+.marcas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e2);
+    padding: 4px var(--e3) 4px var(--e2);
+    border: 1px solid var(--filete);
+    border-radius: var(--r-campo);
+    background: #FFFFFF;
+    cursor: pointer;
+}
+
+.marca:has(input:checked) {
+    border-color: var(--lapis);
+    background: var(--lapis-fundo);
+}
+
+.marca__cor {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.grupo--linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e3);
+}
+
+/* ---------- Folha de contato (mesa de luz) ---------- */
+
+.folha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e4);
+    padding: var(--e6);
+    margin: 0 calc(-1 * var(--e6));
+    background: var(--vidro);
+    box-shadow: inset 0 1px 0 var(--filete), inset 0 -1px 0 var(--filete);
+}
+
+.folha__grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: var(--e6) var(--e4);
+}
+
+@media (min-width: 1500px) {
+    .folha__grade { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.copia {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+}
+
+.copia__abrir {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.copia__palco {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: #2A2F35;
+    box-shadow: var(--sombra-copia);
+}
+
+.copia__palco > .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.copia__abrir:hover .copia__palco,
+.copia__abrir:focus-visible .copia__palco {
+    outline: 2px solid var(--lapis);
+    outline-offset: 3px;
+}
+
+.copia--bloqueada .copia__palco {
+    outline: 2px dashed var(--atencao);
+    outline-offset: 3px;
+}
+
+.copia__legenda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+    margin-top: var(--e2);
+}
+
+.copia__marca {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+    font-weight: 600;
+}
+
+.copia__bloqueios {
+    font-size: var(--t-pequeno);
+    color: var(--atencao);
+}
+
+.copia__bloqueios:empty {
+    display: none;
+}
+
+/* O único movimento do painel: o traço de lápis em volta do card aprovado. */
+.lapis {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: calc(100% + 10px);
+    aspect-ratio: 1080 / 1350;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.lapis rect {
+    fill: none;
+    stroke: var(--lapis);
+    stroke-width: 3;
+    rx: 3px;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: lapis 420ms ease-out forwards;
+}
+
+@keyframes lapis {
+    to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lapis rect { animation: none; stroke-dashoffset: 0; }
+}
+
+.folha__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e2);
+}
+
+.folha__motivo {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--t-pequeno);
+    color: var(--atencao);
+}
+
+.folha__motivo:empty {
+    display: none;
+}
+
+/* ---------- Gaveta ---------- */
+
+.gaveta {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(560px, 100vw);
+    border-left: 1px solid var(--filete);
+    background: var(--luz);
+    box-shadow: -24px 0 48px -24px rgb(30 37 43 / .45);
+    outline: none;
+}
+
+.gaveta__cabeca,
+.gaveta__rodape {
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    padding: var(--e3) var(--e6);
+    border-bottom: 1px solid var(--filete);
+}
+
+.gaveta__cabeca {
+    justify-content: space-between;
+}
+
+.gaveta__cabeca h2 {
+    margin: 0;
+    font-size: var(--t-medio);
+}
+
+.gaveta__rodape {
+    border-top: 1px solid var(--filete);
+    border-bottom: 0;
+    background: var(--vidro);
+}
+
+.gaveta__corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e4);
+    padding: var(--e4) var(--e6);
+    overflow-y: auto;
+}
+
+.gaveta__previas {
+    display: grid;
+    grid-template-columns: 1fr 0.7fr;
+    gap: var(--e4);
+    align-items: start;
+}
+
+.gaveta__palco {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    background: #2A2F35;
+    box-shadow: var(--sombra-copia);
+    cursor: grab;
+    touch-action: none;
+}
+
+.gaveta__palco--story {
+    cursor: default;
+}
+
+.gaveta__palco > .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.gaveta__palco--alerta {
+    outline: 2px dashed var(--erro);
+    outline-offset: 3px;
+}
+
+.avisos-versao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aviso-versao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e3);
+    padding: var(--e2) var(--e3);
+    border-left: 4px solid var(--atencao);
+    border-radius: var(--r-campo);
+    background: var(--atencao-fundo);
+    color: var(--atencao);
+    font-weight: 600;
+}
+
+.aviso-versao--bloqueio {
+    border-left-color: var(--erro);
+    background: var(--erro-fundo);
+    color: #8F261D;
+}
+
+.aviso-versao--conferido {
+    border-left-color: var(--ok);
+    background: var(--ok-fundo);
+    color: #1F5C39;
+    font-weight: 400;
+}
+
+body.com-gaveta {
+    overflow: hidden;
+}
+
+/* ---------- Busca de fotos ---------- */
+
+.busca__linha {
+    display: flex;
+    gap: var(--e2);
+}
+
+.busca__linha input {
+    flex: 1;
+}
+
+.busca__resultados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--e3);
+    max-height: 50vh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.busca__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e1);
+}
+
+.busca__item img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--r-card);
+    background: var(--vidro);
+}
+
+.busca__origem {
+    font-size: var(--t-pequeno);
+    color: var(--grafite-claro);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Agendamento e desfazer ---------- */
+
+.plano {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plano__item {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) auto auto;
+    align-items: center;
+    gap: var(--e2) var(--e3);
+    padding: var(--e2) 0;
+    border-bottom: 1px solid var(--filete);
+}
+
+.plano__item > .ajuda,
+.plano__item > .texto-ok,
+.plano__item > .texto-erro {
+    grid-column: 1 / -1;
+}
+
+.plano__portal {
+    font-weight: 600;
+}
+
+.desfazer {
+    position: fixed;
+    left: 50%;
+    bottom: var(--e6);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: var(--e4);
+    padding: var(--e3) var(--e4);
+    border-radius: var(--r-painel);
+    background: var(--grafite);
+    color: #FFFFFF;
+    transform: translateX(-50%);
+}
+
+.area-conversao {
+    position: fixed;
+    top: 0;
+    left: -99999px;
+}
+
+/* ---------- Celular: lista e depois detalhe ---------- */
+
+@media (max-width: 960px) {
+    .mesa {
+        grid-template-columns: 1fr;
+    }
+
+    .fila {
+        position: static;
+        max-height: none;
+    }
+
+    .mesa--com-pauta .fila {
+        display: none;
+    }
+
+    .mesa:not(.mesa--com-pauta) .pauta {
+        display: none;
+    }
+
+    .pauta {
+        padding: var(--e4);
+    }
+
+    .pauta__voltar {
+        display: inline-block;
+    }
+
+    .folha {
+        margin: 0 calc(-1 * var(--e4));
+        padding: var(--e4);
+    }
+
+    .folha__grade {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gaveta__previas {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .plano__item {
+        grid-template-columns: 1fr;
+    }
+}

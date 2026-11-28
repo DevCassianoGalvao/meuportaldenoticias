@@ -98,4 +98,19 @@
     document.querySelectorAll('dialog.dialogo').forEach(function (d) {
         d.addEventListener('click', function (ev) { if (ev.target === d) { d.close(); } });
     });
+
+    /* ---------- Botões que demoram: mostram que estão trabalhando ---------- */
+    document.querySelectorAll('form').forEach(function (form) {
+        var botao = form.querySelector('[data-ocupar]');
+        if (!botao) { return; }
+        form.addEventListener('submit', function () {
+            var texto = botao.dataset.ocupar;
+            setTimeout(function () { botao.disabled = true; botao.textContent = texto; }, 0);
+        });
+    });
+
+    /* ---------- Filtros que se aplicam ao mudar ---------- */
+    document.querySelectorAll('[data-enviar-ao-mudar]').forEach(function (campo) {
+        campo.addEventListener('change', function () { campo.form.submit(); });
+    });
 })();

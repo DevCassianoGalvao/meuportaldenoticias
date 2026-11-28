@@ -942,3 +942,6 @@ input[type="file"]::file-selector-button:hover {
         padding: var(--e6);
     }
 }
+
+.texto-ok { color: var(--ok); font-weight: 600; }
+.texto-erro { color: var(--erro); font-weight: 600; }

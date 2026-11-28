@@ -61,6 +61,8 @@ Para cada versão, a folha de contato mostra o card de feed renderizado ao vivo 
 
 O botão mostra o motivo, por exemplo: "Falta conferir 2 alertas".
 
+> Implementação: o título que não cabe no card é conferido no navegador (só ele sabe medir a fonte). A trava de "portal sem conexão" fica desligada quando `simular.meta` está ligado, para dar para testar a Mesa antes da fase 5. "Reescrever todas" troca os textos das versões não agendadas e mantém as fotos já escolhidas; as versões agendadas não mudam. Uma foto acrescentada à pauta vai sozinha para as versões que estão sem foto.
+
 ## 5. Fotos por versão
 
 Ordem de preferência para cada versão:

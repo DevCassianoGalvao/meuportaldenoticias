@@ -66,15 +66,21 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
   - **Falta:** rodar com as fontes reais de Nova Friburgo por 24 horas na hospedagem e conferir o texto e as fotos de uma amostra das pautas. É nesse teste que aparecem as particularidades de cada site, e os seletores são o ajuste para elas.
 
 ## Fase 4 — Mesa e IA
-- [ ] `Ia\Provedor` com Anthropic, OpenAI e Gemini, mais "Testar conexão"
-- [ ] `Ia\Jornalista` (extrair, redigir, ditar, refazer), lotes acima de 8 portais, `uso_ia`, teto mensal
-- [ ] `Ia\Verificador` com as 6 verificações
-- [ ] Mesa completa: fila, pauta aberta, folha de contato, gaveta de edição, alertas, bloqueios de aprovação, atalhos e a animação de marcação
-- [ ] Escrever pauta (fiel/desenvolver) e Colar link
-- [ ] Fotos: distribuição, enquadramento, envio manual e busca na internet (provedor decidido em `13`)
-- [ ] Aprovar e agendar e Postar agora: conversão dos cards, `Agenda`, prévia e ajuste de horários, criação de `publicacoes`
-- [ ] Tela Agenda (linha do tempo, mudar horário, cancelar)
+- [x] `Ia\Provedor` com Anthropic, OpenAI e Gemini, mais "Testar conexão"
+- [x] `Ia\Jornalista` (extrair, redigir, ditar, refazer), lotes acima de 8 portais, `uso_ia`, teto mensal
+- [x] `Ia\Verificador` com as 6 verificações
+- [x] Mesa completa: fila, pauta aberta, folha de contato, gaveta de edição, alertas, bloqueios de aprovação, atalhos e a animação de marcação
+- [x] Escrever pauta (fiel/desenvolver) e Colar link
+- [x] Fotos: distribuição, enquadramento, envio manual e busca na internet (Brave Search; ver `13`)
+- [x] Aprovar e agendar e Postar agora: conversão dos cards, `Agenda`, prévia e ajuste de horários, criação de `publicacoes`
+- [x] Tela Agenda (linha do tempo, mudar horário, cancelar)
 - **Critério:** 20 pautas reais geradas para 10 portais, com títulos visivelmente diferentes entre portais, nenhum fato inventado nas conferências por amostragem e agenda respeitando janelas, intervalos e limites.
+  - Verificado aqui com a IA, a busca e a Meta em modo simulado (este ambiente não alcança as APIs):
+    - fluxo completo no Chrome: gerar 5 versões, conferir avisos, editar, enquadrar, trocar foto pela busca, aprovar, gerar e enviar os cards (1080×1350 e 1080×1920), prévia e ajuste de horários, Postar agora, editar uma versão já agendada (card refeito), descartar e desfazer, Escrever pauta, Colar link e celular;
+    - `Agenda`: janela de horário, intervalo mínimo, posts por dia, urgente, mudar horário e cancelar;
+    - `Verificador`: números, nomes, `[confirmar: …]`, vocabulário em tema sensível, tamanhos e repetição;
+    - teto mensal (recusa aos 100% e alerta).
+  - **Falta:** rodar com uma chave real de cada provedor (os formatos de requisição seguem a documentação conhecida, mas não foram testados contra as APIs) e o teste do critério com 20 pautas reais. A trava "portal sem conexão com a Meta" só fica ativa fora do modo simulado da Meta.
 
 ## Fase 5 — Instagram e Facebook
 - [ ] `Meta\Conexao`: OAuth com `state`, token longo, lista de Páginas e Instagrams, ligação ao portal, testar

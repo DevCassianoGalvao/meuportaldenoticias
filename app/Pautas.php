@@ -120,4 +120,91 @@ final class Pautas
         }
         return $ids;
     }
+
+    /* ------------------------------------------------------------------ */
+    /*  Pautas criadas na Mesa                                             */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * "Escrever pauta": o dono escreve o texto (fiel) ou a ideia (desenvolver).
+     * @param int[] $portalIds
+     */
+    public static function criarDitada(string $texto, string $modo, ?int $editoriaId, array $portalIds, ?string $tom, bool $urgente): int
+    {
+        $texto = trim(str_replace("\r", '', $texto));
+        if (mb_strlen($texto) < 20) {
+            throw new RuntimeException('Escreva pelo menos uma frase completa sobre a notícia.');
+        }
+        if (mb_strlen($texto) > 15000) {
+            throw new RuntimeException('O texto passou de 15 mil caracteres. Encurte um pouco.');
+        }
+        $modo = $modo === 'desenvolver' ? 'desenvolver' : 'fiel';
+        $primeiraLinha = trim(strtok($texto, "\n") ?: $texto);
+        $titulo = mb_strlen($primeiraLinha) > 140 ? rtrim(mb_substr($primeiraLinha, 0, 137)) . '…' : $primeiraLinha;
+        if ($editoriaId !== null && !Db::val('SELECT 1 FROM editorias WHERE id = ?', [$editoriaId])) {
+            $editoriaId = null;
+        }
+        $agora = agora();
+        $id = Db::insert('pautas', [
+            'origem' => 'ditada', 'fonte_id' => null, 'url' => null, 'hash_url' => sha1(random_bytes(16)),
+            'titulo_normalizado' => mb_substr(Texto::tituloNormalizado($titulo), 0, 300),
+            'titulo_original' => mb_substr($titulo, 0, 500), 'texto_original' => null, 'instrucoes' => $texto,
+            'modo_ditado' => $modo, 'editoria_id' => $editoriaId,
+            'tom' => $tom && isset(Portais::TONS[$tom]) ? $tom : null, 'urgente' => $urgente ? 1 : 0,
+            'portais_marcados' => json_encode(array_values(array_map('intval', $portalIds))),
+            'status' => 'nova', 'criado_em' => $agora, 'atualizado_em' => $agora,
+        ]);
+        registrar_log('info', 'mesa', 'Pauta ditada criada (' . $modo . '): ' . mb_substr($titulo, 0, 120));
+        return $id;
+    }
+
+    /** "Colar link": extrai a matéria na hora. Se o endereço já virou pauta, devolve a existente. @return array{id:int, nova:bool} */
+    public static function criarDeLink(string $url): array
+    {
+        $url = trim($url);
+        if (!preg_match('~^https?://~i', $url)) {
+            $url = 'https://' . $url;
+        }
+        $existente = Db::one('SELECT id, status, titulo_normalizado FROM pautas WHERE hash_url = ?', [Url::hash($url)]);
+        if ($existente && !($existente['status'] === 'descartada' && $existente['titulo_normalizado'] === null)) {
+            return ['id' => (int) $existente['id'], 'nova' => false];
+        }
+        $resp = Http::buscar($url);
+        $m = Extrator::materia($resp['corpo'], $resp['url'], $resp['tipo']);
+        if ($m['titulo'] === '' || mb_strlen($m['texto']) < 80) {
+            throw new RuntimeException('Não consegui ler a matéria desse endereço. Copie o texto e use "Escrever pauta".');
+        }
+        if ($existente) {
+            Db::exec('DELETE FROM pautas WHERE id = ?', [(int) $existente['id']]); // era só um endereço "visto"
+        }
+        $agora = agora();
+        $titulo = Texto::tituloNormalizado($m['titulo']);
+        $id = Db::insert('pautas', [
+            'origem' => 'link', 'fonte_id' => null, 'url' => mb_substr($url, 0, 700), 'hash_url' => Url::hash($url),
+            'titulo_normalizado' => mb_substr($titulo, 0, 300), 'parecida_com' => self::buscarParecida($titulo),
+            'titulo_original' => mb_substr($m['titulo'], 0, 500), 'resumo_original' => $m['resumo'] ?: null,
+            'texto_original' => $m['texto'], 'portais_marcados' => '[]', 'status' => 'nova',
+            'publicada_fonte_em' => $m['data'], 'criado_em' => $agora, 'atualizado_em' => $agora,
+        ]);
+        if ($m['imagens']) {
+            $imagens = Fotos::baixarDaPauta($id, $m['imagens'], $resp['url'], microtime(true) + 40);
+            Db::update('pautas', ['imagens' => $imagens ? json_encode($imagens, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null], 'id = ?', [$id]);
+        }
+        registrar_log('info', 'mesa', 'Pauta criada por link: ' . mb_substr($m['titulo'], 0, 120));
+        return ['id' => $id, 'nova' => true];
+    }
+
+    public static function descartar(int $id): void
+    {
+        if (Db::val("SELECT 1 FROM publicacoes u JOIN versoes v ON v.id = u.versao_id WHERE v.pauta_id = ? AND u.status IN ('fila','enviando')", [$id])) {
+            throw new RuntimeException('Esta pauta tem posts agendados. Cancele os agendamentos na Agenda antes de descartar.');
+        }
+        Db::update('pautas', ['status' => 'descartada', 'atualizado_em' => agora()], 'id = ?', [$id]);
+    }
+
+    public static function desfazerDescarte(int $id): void
+    {
+        Db::update('pautas', ['status' => 'nova', 'atualizado_em' => agora()], 'id = ? AND status = ?', [$id, 'descartada']);
+        Versoes::atualizarStatusPauta($id);
+    }
 }

@@ -39,6 +39,7 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
 - As integrações (IA, Meta, Brevo) ainda não fazem chamadas reais. Os ajustes só guardam os dados, com as chaves criptografadas.
 - **Fase 2 pronta:** 5 modelos de card (feed 1080×1350 e Story 1080×1920), 10 tipografias de título, aba Aparência com prévia ao vivo e download em JPEG, e o endpoint que recebe os cards (`painel/api/enviar-card.php`).
 - **Fase 3 pronta (falta rodar com fontes reais):** cadastro de fontes (RSS, Atom e páginas sem RSS) pela aba Fontes do portal e pela tela Fontes, "Testar fonte", "Coletar agora", seletores por fonte, `cron/coletar.php`, fotos baixadas e tratadas, notícia repetida (mesma URL e título parecido), pré-seleção de portais e alerta interno de fonte com 5 erros. Testada com um servidor local que imita fontes, porque este ambiente não alcança sites reais.
-- Próxima: fase 4, Mesa e IA (`docs/04`, `docs/03`). Antes dela, rode a coleta na hospedagem com as fontes reais (ver `docs/12`, critério da fase 3).
+- **Fase 4 pronta (falta testar com chaves reais):** IA com Anthropic, OpenAI e Gemini, verificador de fatos, Mesa completa (fila, folha de contato, gaveta de edição, fotos, busca, Escrever pauta, Colar link), Aprovar e agendar, Postar agora e tela Agenda. Testada com IA, busca e Meta em modo simulado.
+- Próxima: fase 5, Instagram e Facebook (`docs/06`). Ela precisa do domínio do painel com HTTPS e das contas da Meta (pendências 1 e 8).
 
 Como testar no seu computador: `REDE_CONFIG=/caminho/config.php php -S localhost:8000 -t painel` (o `config.php` aponta para um MySQL local). Instalação na hospedagem: `docs/11-hospedagem-e-instalacao.md`.

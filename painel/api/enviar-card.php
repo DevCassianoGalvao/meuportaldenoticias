@@ -21,7 +21,10 @@ $versao = $versaoId ? Db::one('SELECT id, portal_id, status, card_feed, card_sto
 if (!$versao) {
     responder_erro('Versão não encontrada.', 404);
 }
-if ($versao['status'] !== 'aprovada') {
+// aprovada (indo para a agenda) ou agendada e editada antes de sair (o card é refeito)
+$editavelNaFila = $versao['status'] === 'agendada'
+    && !Db::val("SELECT 1 FROM publicacoes WHERE versao_id = ? AND status NOT IN ('fila','cancelado')", [$versaoId]);
+if ($versao['status'] !== 'aprovada' && !$editavelNaFila) {
     responder_erro('Essa versão não está aprovada, então o card não pode ser enviado.', 409);
 }
 

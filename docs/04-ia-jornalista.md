@@ -26,6 +26,9 @@ interface Ia\Provedor {
 - Toda chamada, com sucesso ou não, vira uma linha em `uso_ia`, com custo estimado por `ia_precos` (preço por milhão de tokens de entrada e de saída, editável em Configurações).
 - **Teto mensal:** antes de cada chamada, soma o `custo_usd` do mês. Com 80% do teto, manda e-mail (uma vez). Com 100%, recusa a chamada e a Mesa mostra "Limite mensal de IA atingido. Aumente o limite em Configurações."
 - **Botão "Testar conexão"** em Configurações: faz uma chamada mínima e mostra o modelo e o tempo de resposta.
+- **Modo simulado** (`simular.ia`): `Ia\Simulado` monta respostas no formato certo a partir do próprio pedido (ou lê `testes/respostas/ia/{ficha|versoes}.json`, se existir). A Mesa mostra um aviso enquanto ele estiver ligado.
+
+Implementação: `app/Ia/` tem `Provedor`, `Anthropic`, `OpenAi`, `Gemini`, `Simulado`, `Cliente` (teto, novas tentativas e `uso_ia`), `Esquemas`, `Jornalista` e `Verificador`. No Gemini, o esquema é convertido para o subconjunto OpenAPI (`nullable` em vez de `["string","null"]`).
 
 ## Tarefas
 

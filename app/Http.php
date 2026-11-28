@@ -107,6 +107,47 @@ final class Http
         throw new RuntimeException('O site redirecionou vezes demais.');
     }
 
+    /**
+     * Chamada a uma API externa de endereço fixo (IA, busca de imagens, Brevo, Meta).
+     * Não passa pela proteção de SSRF porque o endereço vem do código, nunca do usuário.
+     * @param array<string,string> $cabecalhos
+     * @return array{status:int, corpo:string, json:?array}
+     * @throws RuntimeException só em falha de rede (status HTTP de erro volta no retorno)
+     */
+    public static function api(string $metodo, string $url, array $cabecalhos = [], ?array $corpoJson = null, int $timeout = 30): array
+    {
+        $linhas = ['Accept: application/json'];
+        foreach ($cabecalhos as $k => $v) {
+            $linhas[] = $k . ': ' . $v;
+        }
+        $ch = curl_init($url);
+        $opcoes = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST  => strtoupper($metodo),
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT        => $timeout,
+            CURLOPT_USERAGENT      => self::userAgent(),
+            CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
+            CURLOPT_FOLLOWLOCATION => false,
+        ];
+        if ($corpoJson !== null) {
+            $linhas[] = 'Content-Type: application/json';
+            $opcoes[CURLOPT_POSTFIELDS] = json_encode($corpoJson, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        $opcoes[CURLOPT_HTTPHEADER] = $linhas;
+        curl_setopt_array($ch, $opcoes);
+        $corpo = curl_exec($ch);
+        $erroNum = curl_errno($ch);
+        $erroMsg = curl_error($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($corpo === false || ($erroNum !== 0 && $status === 0)) {
+            throw new RuntimeException(self::traduzirErroCurl($erroNum, $erroMsg));
+        }
+        $json = json_decode((string) $corpo, true);
+        return ['status' => $status, 'corpo' => (string) $corpo, 'json' => is_array($json) ? $json : null];
+    }
+
     public static function userAgent(): string
     {
         $base = (string) (config('url_base') ?? '');

@@ -50,6 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 cfg_salvar('ia_precos', json_encode($precos, JSON_UNESCAPED_UNICODE));
                 $limite = numero_decimal(post('ia_limite_mensal_usd'));
                 cfg_salvar('ia_limite_mensal_usd', $limite !== null ? (string) $limite : '');
+                $busca = post('busca_provedor');
+                cfg_salvar('busca_provedor', isset(Fotos\Busca::PROVEDORES[$busca]) ? $busca : '');
+                salvar_segredo('busca_chave', 'busca_chave');
                 flash('ok', 'Ajustes de IA salvos.');
                 break;
 
@@ -136,6 +139,7 @@ $logs = $nivelLog
     : Db::all('SELECT l.*, p.nome AS portal FROM logs l LEFT JOIN portais p ON p.id = l.portal_id ORDER BY l.id DESC LIMIT 100');
 $secreto = fn(string $k) => mascarar(cfg($k));
 $abaInicial = 'ia';
+$scripts_extras = ['assets/js/ajustes.js'];
 ?>
 <header class="cabecalho">
     <div class="cabecalho__texto">
@@ -144,7 +148,7 @@ $abaInicial = 'ia';
     </div>
 </header>
 
-<section class="painel">
+<section class="painel" data-api-ia="<?= e(url('api/ia-testar.php')) ?>" data-csrf="<?= e(csrf_token()) ?>">
     <div class="abas" role="tablist" aria-label="Seções dos ajustes" data-aba-inicial="ia">
         <?php foreach (['ia' => 'IA', 'email' => 'E-mail', 'meta' => 'Meta', 'editorias' => 'Editorias', 'senha' => 'Senha', 'registro' => 'Registro'] as $k => $r): ?>
             <button class="abas__aba" type="button" role="tab" id="aba-<?= e($k) ?>" aria-controls="painel-<?= e($k) ?>" aria-selected="<?= $k === 'ia' ? 'true' : 'false' ?>" data-aba="<?= e($k) ?>"><?= e($r) ?></button>
@@ -186,7 +190,12 @@ $abaInicial = 'ia';
                             <input id="c-ia_preco_saida_<?= e($k) ?>" name="ia_preco_saida_<?= e($k) ?>" inputmode="decimal" value="<?= e($precos[$modelo]['saida'] ?? '') ?>">
                         </div>
                     </div>
+                    <div class="acoes">
+                        <button class="botao botao--pequeno" type="button" data-testar-ia="<?= e($k) ?>">Testar conexão</button>
+                        <span class="ajuda" data-resultado-ia="<?= e($k) ?>" role="status"></span>
+                    </div>
                 <?php endforeach; ?>
+                <p class="campo__ajuda">O teste usa a chave já salva. Se acabou de colar a chave, salve antes de testar.</p>
                 <p class="campo__ajuda">Os preços servem só para estimar o gasto no painel de monitoramento. Confira os valores atuais no site de cada provedor.</p>
                 <hr class="divisor">
                 <div class="campo">
@@ -194,6 +203,23 @@ $abaInicial = 'ia';
                     <input id="c-ia_limite_mensal_usd" name="ia_limite_mensal_usd" inputmode="decimal" value="<?= e(cfg('ia_limite_mensal_usd', '')) ?>" placeholder="Por exemplo, 20">
                     <p class="campo__ajuda">Aos 80% o sistema avisa por e-mail. Aos 100% ele pausa a geração de versões.</p>
                 </div>
+                <hr class="divisor">
+                <h2 class="secao-titulo">Busca de fotos na internet</h2>
+                <div class="grade-campos">
+                    <div class="campo">
+                        <label for="c-busca_provedor">Provedor</label>
+                        <select id="c-busca_provedor" name="busca_provedor">
+                            <?php foreach (Fotos\Busca::PROVEDORES as $k => $r): ?><option value="<?= e($k) ?>"<?= escolhido(cfg('busca_provedor', ''), $k) ?>><?= e($r) ?></option><?php endforeach; ?>
+                        </select>
+                        <p class="campo__ajuda">Usado pelo botão "Buscar fotos" da Mesa. A foto só é baixada quando você escolhe uma.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="c-busca_chave">Chave da busca</label>
+                        <input id="c-busca_chave" name="busca_chave" type="password" autocomplete="off" placeholder="<?= e($secreto('busca_chave') ?: 'Cole a chave aqui') ?>">
+                        <p class="campo__ajuda"><?= cfg('busca_chave') ? 'Chave salva e criptografada. Deixe em branco para manter.' : 'Ainda sem chave.' ?></p>
+                    </div>
+                </div>
+                <p class="campo__ajuda">Fotos da internet quase sempre têm dono. A Mesa mostra de onde cada uma veio antes de você escolher.</p>
             </div>
             <div class="formulario__rodape"><button class="botao botao--primario" type="submit">Salvar ajustes de IA</button></div>
         </form>
