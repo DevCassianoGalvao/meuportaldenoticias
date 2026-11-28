@@ -9,6 +9,30 @@ final class Texto
         'por', 'para', 'pra', 'com', 'sem', 'ao', 'aos', 'e', 'ou', 'que', 'se', 'sua', 'seu', 'apos', 'sobre',
     ];
 
+    /**
+     * Texto puro para Instagram e Facebook, que não interpretam HTML nem Markdown:
+     * quebras viram linhas, item de lista vira "•", tags somem e entidades viram caracteres.
+     */
+    public static function paraRede(string $s): string
+    {
+        $s = str_replace("\r", '', $s);
+        $s = preg_replace('/<!--.*?-->/s', '', $s) ?? $s;
+        $s = preg_replace('/<br\s*\/?>/i', "\n", $s) ?? $s;
+        $s = preg_replace('/<li\b[^>]*>\s*/i', '• ', $s) ?? $s;
+        $s = preg_replace('/<\/li\s*>\s*/i', "\n", $s) ?? $s;
+        $s = preg_replace('/<\/(p|div|h[1-6]|ul|ol|blockquote)\s*>/i', "\n\n", $s) ?? $s;
+        $s = preg_replace('/<\/?[a-z][a-z0-9]*\b[^>]*>/i', '', $s) ?? $s;
+        for ($i = 0; $i < 2; $i++) { // pega também o que veio codificado duas vezes (&amp;quot;)
+            $s = html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        $s = str_replace("\u{00A0}", ' ', $s);
+        $s = preg_replace('/(\*\*|__)(.+?)\1/su', '$2', $s) ?? $s; // negrito de Markdown
+        $s = preg_replace('/^\s*#{1,6}\s+/mu', '', $s) ?? $s;     // título de Markdown
+        $s = preg_replace('/[ \t]+\n/u', "\n", $s) ?? $s;
+        $s = preg_replace("/\n{3,}/", "\n\n", $s) ?? $s;
+        return trim($s);
+    }
+
     /** Minúsculas e sem acento, sem depender de locale ou da extensão intl. */
     public static function semAcento(string $s): string
     {

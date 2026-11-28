@@ -85,6 +85,7 @@ Estas regras entram no prompt de sistema e são o coração da qualidade.
   - Entre 500 e 1.300 caracteres (o Instagram aceita até 2.200).
   - Sem hashtags e sem links: o sistema acrescenta o link se o portal tiver site.
   - Sem emoji, a menos que as instruções do portal peçam.
+  - Texto puro, sem HTML e sem Markdown (Instagram e Facebook mostram as tags como texto). O sistema limpa o título, a legenda e o primeiro comentário em três momentos: quando a IA devolve, quando a edição é salva e logo antes de publicar (`Texto::paraRede`).
   - Evite clichês ("confira", "vale lembrar", "não perca", "fique ligado").
 - **Primeiro comentário:** uma pergunta aberta e curta (até 150 caracteres), ligada à notícia, que convide o leitor a opinar. Sem hashtag, sem induzir resposta. Em mortes e tragédias, troque a pergunta por um convite respeitoso ("Deixe aqui sua mensagem de apoio à família"). Em política, a pergunta deve ser neutra.
 

@@ -276,16 +276,16 @@ TXT;
 
     private static function limparVersao(array $v, array $portal, string $tom): array
     {
-        $titulo = trim(preg_replace('/\s+/u', ' ', (string) ($v['titulo_card'] ?? '')) ?? '');
+        $titulo = trim(preg_replace('/\s+/u', ' ', \Texto::paraRede((string) ($v['titulo_card'] ?? ''))) ?? '');
         $titulo = rtrim($titulo, '.');
-        $legenda = trim(preg_replace("/\n{3,}/", "\n\n", str_replace("\r", '', (string) ($v['legenda'] ?? ''))) ?? '');
+        $legenda = \Texto::paraRede((string) ($v['legenda'] ?? ''));
         $legenda = preg_replace('/(^|\s)#[\p{L}\p{N}_]+/u', '$1', $legenda) ?? $legenda; // sem hashtag, nunca
         $temSite = !empty($portal['tem_site']);
         return [
             'angulo' => mb_substr(trim((string) ($v['angulo'] ?? '')), 0, 200),
             'titulo_card' => mb_substr($titulo, 0, 200),
             'legenda' => $legenda,
-            'primeiro_comentario' => mb_substr(trim((string) ($v['primeiro_comentario'] ?? '')), 0, 500),
+            'primeiro_comentario' => mb_substr(\Texto::paraRede((string) ($v['primeiro_comentario'] ?? '')), 0, 500),
             'titulo_site' => $temSite ? mb_substr(trim((string) ($v['titulo_site'] ?? $titulo)), 0, 300) : null,
             'corpo_site' => $temSite ? self::htmlPermitido((string) ($v['corpo_site'] ?? '')) : null,
             'slug' => $temSite ? slugificar((string) (($v['slug'] ?? '') ?: $titulo)) : null,

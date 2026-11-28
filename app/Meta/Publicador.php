@@ -211,7 +211,7 @@ final class Publicador
         $portal ??= \Portais::obter((int) $u['portal_id']);
         $versao ??= \Db::one('SELECT * FROM versoes WHERE id = ?', [(int) $u['versao_id']]);
         $token ??= (string) descriptografar($portal['fb_page_token']);
-        $texto = trim((string) ($versao['primeiro_comentario'] ?? ''));
+        $texto = \Texto::paraRede((string) ($versao['primeiro_comentario'] ?? ''));
         if ($texto === '' || !(int) $portal['primeiro_comentario_ativo']) {
             \Db::update('publicacoes', ['comentario_status' => null], 'id = ?', [(int) $u['id']]);
             return;
@@ -245,7 +245,7 @@ final class Publicador
         if ((int) $portal['tem_site'] && $portal['dominio'] && $versao['slug']) {
             $fim .= "\n\nLeia mais: https://" . $portal['dominio'] . '/' . ($versao['editoria_slug'] ?? 'noticias') . '/' . $versao['slug'];
         }
-        $legenda = trim((string) $versao['legenda']);
+        $legenda = \Texto::paraRede((string) $versao['legenda']); // última barreira, vale para textos antigos
         $limite = 2200 - mb_strlen($fim);
         if (mb_strlen($legenda) > $limite) {
             $pars = preg_split("/\n\s*\n/", $legenda) ?: [];

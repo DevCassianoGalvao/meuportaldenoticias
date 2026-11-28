@@ -193,6 +193,11 @@ final class Versoes
                 $dados[$c] = is_string($campos[$c]) ? trim($campos[$c]) : $campos[$c];
             }
         }
+        foreach (['titulo_card', 'legenda', 'primeiro_comentario'] as $c) {
+            if (isset($dados[$c]) && is_string($dados[$c])) {
+                $dados[$c] = Texto::paraRede($dados[$c]);
+            }
+        }
         if (isset($dados['titulo_card'])) {
             $dados['titulo_card'] = rtrim(preg_replace('/\s+/u', ' ', $dados['titulo_card']) ?? '', '.');
             if ($dados['titulo_card'] === '') {
