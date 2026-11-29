@@ -25,7 +25,7 @@ Por que funciona bem aqui:
 Todos os templates usam **a mesma marcação**. Só o CSS muda, com `display: grid` no `.card`: cada modelo posiciona as quatro partes em linhas da grade e sobrepõe a foto onde precisa. A função `Cards.montar(visual, dados, formato)` em `painel/assets/js/cards.js` gera:
 
 ```html
-<div class="card card--{template} card--{feed|story} [card--urgente] [card--logo-negativo]"
+<div class="card card--{template} card--{feed|story} [card--urgente] [card--com-logo] [card--centro]"
      style="--cor-primaria:#C8102E; --cor-secundaria:#14213D; --cor-texto:#FFFFFF;
             --sobre-secundaria:#FFFFFF; --tinta:#14213D; --cor-primaria-legivel:…; --cor-primaria-sobre-branco:…;
             --fonte-titulo:'Card Anton'; --fonte-apoio:'Card Source Sans';
@@ -54,7 +54,9 @@ Todos os templates usam **a mesma marcação**. Só o CSS muda, com `display: gr
 - `--titulo-caixa` vem de `portais.titulo_caixa_alta` (`uppercase` ou `none`).
 - `card__data` e `card__chamada` só existem quando o portal liga essas opções.
 - **Urgente:** em todos os modelos, a tarja da editoria vira "Urgente", em vermelho (`#D0161C`).
-- **Logo:** por padrão aparece numa pílula branca, que funciona sobre qualquer foto ou cor. Se o portal tiver um **logo negativo** (versão clara), os cards usam ele, sem a pílula.
+- **Logo:** com logo (comum ou negativo), o card mostra só o logo, sem moldura, com uma sombra leve para ler sobre qualquer foto (`card--com-logo`). Se existir o **logo negativo** (versão clara), os cards usam ele no lugar do comum. **Sem logo**, ou com o logo quebrado, a pílula branca mostra o nome do portal. O botão "Remover logo" da aba Aparência apaga o arquivo e o card volta a mostrar o nome. Imagem que não carrega é retirada do card antes da conversão, senão o JPEG falha.
+- **Modelo do Story:** `portais.template_story` (vazio = o mesmo do feed). O Story é desenhado com esse modelo; o feed segue `portais.template`.
+- **Alinhamento:** `portais.alinhamento_card` é `esquerda` (padrão) ou `centro` (`card--centro`). Vale para título, tarja da editoria e rodapé; o logo fica onde o modelo o põe. O `.card` define `text-align: left` para não herdar o alinhamento da tela onde aparece.
 - **Sem logo**, ou com o logo quebrado: a pílula mostra o nome do portal. Imagem que não carrega é retirada do card antes da conversão, senão o JPEG falha.
 
 ## Os 5 templates
@@ -157,11 +159,11 @@ Na aprovação, `cards.js` faz, para cada versão e formato:
 ## Tela de aparência do portal
 
 Em Portais › Editar › **Aparência**:
-- Escolha do template entre as 5 miniaturas, desenhadas ao vivo com o logo e as cores do portal.
+- Escolha do template entre as 5 miniaturas, desenhadas ao vivo com o logo e as cores do portal; modelo do Story ("O mesmo do feed" ou outro) e alinhamento do texto (à esquerda ou centralizado).
 - Três cores (`primária`, `secundária` e `texto`), com o botão "Sugerir cores do logo", que extrai as duas cores dominantes do logo num `<canvas>`.
 - **Aviso de contraste:** se o texto sobre a cor primária ficar abaixo de 4,5:1 (WCAG), aparece "Texto pode ficar difícil de ler".
 - Tipografia do título e de apoio (lista acima), caixa alta ligada ou desligada, texto da chamada e se mostra a data.
-- Envio do logo (PNG com fundo transparente recomendado) e do logo negativo, opcional.
+- Envio do logo (PNG com fundo transparente recomendado) e do logo negativo, opcional, cada um com botão "Remover".
 - Prévia lado a lado do feed e do Story, com:
   - título de teste editável e os atalhos Curto, Médio e Longo;
   - duas fotos de exemplo (paisagens desenhadas por código, sem direitos de terceiros) ou uma foto do computador;

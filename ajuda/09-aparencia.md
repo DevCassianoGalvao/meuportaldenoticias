@@ -12,6 +12,11 @@ São cinco:
 - **Manchete:** um bloco de cor no alto com o título grande e a foto embaixo.
 - **Plantão:** uma barra no topo com a chamada e uma caixa branca com o título sobre a foto.
 
+### Modelo do Story e alinhamento
+
+- **Modelo do Story:** por padrão o Story usa o mesmo modelo do feed. Escolha outro para testar qual combina melhor; a prévia mostra os dois lado a lado.
+- **Alinhamento do texto:** o título, a editoria e o rodapé ficam **à esquerda** (padrão) ou **centralizados**. Cada portal tem o seu.
+
 ## Cores
 
 Escolha a cor principal e a de destaque. **"Sugerir cores do logo"** tira as cores do logo enviado. Se o texto ficar difícil de ler sobre a cor, aparece um aviso de contraste.
@@ -28,7 +33,7 @@ O painel diminui a letra do título até ele caber. Se nem no menor tamanho coub
 
 - **Chamada:** um texto curto no canto do rodapé, como "Siga para mais notícias". Deixe em branco para não mostrar.
 - **Mostrar a data:** coloca a data no card.
-- **Logo:** vai no canto do card. Use um logo com fundo transparente (PNG).
+- **Logo:** vai no canto do card, sem moldura. Use um logo com fundo transparente (PNG). Sem logo, o card mostra o nome do portal numa etiqueta branca. Para voltar à etiqueta, clique em **"Remover logo"**.
 
 ## Testar
 

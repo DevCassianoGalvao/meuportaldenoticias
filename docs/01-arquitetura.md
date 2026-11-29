@@ -77,7 +77,7 @@ rede/
 ├── database/
 │   ├── schema.sql
 │   ├── editorias.sql          carga inicial das editorias
-│   └── migracoes/
+│   └── migracoes/             mudanças de tabela, aplicadas sozinhas por app/Migracoes.php
 ├── painel/                    ← raiz do subdomínio do painel
 │   ├── index.php              roteador do painel (?p=mesa, ?p=portais…)
 │   ├── instalar.php           instalador (se trava depois de usado)

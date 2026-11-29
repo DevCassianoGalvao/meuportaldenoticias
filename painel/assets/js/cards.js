@@ -49,7 +49,7 @@
     }
 
     /**
-     * visual: { template, corPrimaria, corSecundaria, corTexto, fonteTitulo, fonteApoio, caixaAlta,
+     * visual: { template, templateStory, alinhamento, corPrimaria, corSecundaria, corTexto, fonteTitulo, fonteApoio, caixaAlta,
      *           chamada, mostrarData, logo, logoNegativo, perfil, nome }
      * dados:  { titulo, editoria, foto, foco, urgente, data (Date) }
      * formato: 'feed' | 'story'
@@ -58,10 +58,12 @@
         formato = formato === 'story' ? 'story' : 'feed';
         var v = visual || {};
         var d = dados || {};
-        var card = el('div', 'card card--' + (v.template || 'faixa') + ' card--' + formato);
+        var modelo = formato === 'story' ? (v.templateStory || v.template || 'faixa') : (v.template || 'faixa');
+        var card = el('div', 'card card--' + modelo + ' card--' + formato);
+        if (v.alinhamento === 'centro') { card.classList.add('card--centro'); }
         if (d.urgente) { card.classList.add('card--urgente'); }
         card.dataset.nome = v.nome || '';
-        if (v.logoNegativo) { card.classList.add('card--logo-negativo'); }
+        if (v.logoNegativo || v.logo) { card.classList.add('card--com-logo'); }
 
         var prim = v.corPrimaria || '#C8102E';
         var sec = v.corSecundaria || '#14213D';
@@ -161,7 +163,7 @@
     function trocarImagemQuebrada(card, img) {
         var logo = img.closest('.card__logo');
         if (logo) {
-            card.classList.remove('card--logo-negativo');
+            card.classList.remove('card--com-logo');
             logo.replaceChildren(el('span', 'card__logo-nome', card.dataset.nome || ''));
         } else {
             img.removeAttribute('src');

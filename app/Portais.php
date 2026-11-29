@@ -52,7 +52,7 @@ final class Portais
             'posts_dia_max' => 10, 'hora_inicio' => '07:00', 'hora_fim' => '22:00', 'intervalo_min' => 45,
             'postar_ig_feed' => 1, 'postar_ig_story' => 1, 'postar_fb' => 1,
             'logo' => null, 'logo_negativo' => null,
-            'template' => 'faixa', 'tipografia_titulo' => 'anton', 'tipografia_apoio' => 'source-sans',
+            'template' => 'faixa', 'template_story' => null, 'alinhamento_card' => 'esquerda', 'tipografia_titulo' => 'anton', 'tipografia_apoio' => 'source-sans',
             'titulo_caixa_alta' => 1, 'chamada_card' => 'Leia na legenda', 'mostrar_data' => 1,
         ];
     }
@@ -84,6 +84,8 @@ final class Portais
             'postar_ig_story'           => post_bool('postar_ig_story'),
             'postar_fb'                 => post_bool('postar_fb'),
             'template'                  => post('template', 'faixa'),
+            'template_story'            => post('template_story') ?: null,
+            'alinhamento_card'          => post('alinhamento_card', 'esquerda'),
             'tipografia_titulo'         => post('tipografia_titulo', 'anton'),
             'tipografia_apoio'          => post('tipografia_apoio', 'source-sans'),
             'titulo_caixa_alta'         => post_bool('titulo_caixa_alta'),
@@ -109,6 +111,12 @@ final class Portais
         }
         if (!isset(Cards::TEMPLATES[$d['template']])) {
             $d['template'] = 'faixa';
+        }
+        if ($d['template_story'] !== null && (!isset(Cards::TEMPLATES[$d['template_story']]) || $d['template_story'] === $d['template'])) {
+            $d['template_story'] = null; // vazio = o mesmo do feed
+        }
+        if (!in_array($d['alinhamento_card'], ['esquerda', 'centro'], true)) {
+            $d['alinhamento_card'] = 'esquerda';
         }
         if (!isset(Cards::FONTES_TITULO[$d['tipografia_titulo']])) {
             $d['tipografia_titulo'] = 'anton';

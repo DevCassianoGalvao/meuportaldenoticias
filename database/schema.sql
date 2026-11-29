@@ -75,6 +75,8 @@ CREATE TABLE IF NOT EXISTS portais (
   logo                       VARCHAR(255) NULL,    -- caminho em uploads/
   logo_negativo              VARCHAR(255) NULL,    -- versão para fundo escuro (opcional)
   template                   VARCHAR(30) NOT NULL DEFAULT 'faixa',
+  template_story             VARCHAR(30) NULL,     -- modelo só do Story; vazio = o mesmo do feed
+  alinhamento_card           VARCHAR(10) NOT NULL DEFAULT 'esquerda', -- esquerda | centro
   tipografia_titulo          VARCHAR(40) NOT NULL DEFAULT 'anton',
   tipografia_apoio           VARCHAR(40) NOT NULL DEFAULT 'source-sans',
   titulo_caixa_alta          TINYINT(1) NOT NULL DEFAULT 1,
@@ -386,4 +388,10 @@ CREATE TABLE IF NOT EXISTS visitas_diarias (
   visualizacoes  INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (portal_id, versao_id, dia),
   CONSTRAINT fk_vis_portal FOREIGN KEY (portal_id) REFERENCES portais(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Migrações já aplicadas (app/Migracoes.php)
+CREATE TABLE IF NOT EXISTS migracoes (
+  arquivo     VARCHAR(120) NOT NULL PRIMARY KEY,
+  aplicada_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

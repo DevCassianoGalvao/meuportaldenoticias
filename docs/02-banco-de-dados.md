@@ -56,7 +56,7 @@ A lista única da rede. `sensivel = 1` faz a IA aplicar regras extras de cuidado
 
 ### `portais`
 Uma marca da rede. Os grupos de campos são estes:
-- **Identidade e card:** cores, logo, `template` (um dos 5 slugs de `05-cards-e-templates.md`), tipografias (slugs da lista de tipografias), caixa alta, chamada e se mostra data.
+- **Identidade e card:** cores, logo, `template` (um dos 5 slugs de `05-cards-e-templates.md`), `template_story` (vazio = o mesmo do feed), `alinhamento_card` (`esquerda` ou `centro`), tipografias (slugs da lista de tipografias), caixa alta, chamada e se mostra data.
 - **Redação:** `tom_voz` (um dos tons de `04-ia-jornalista.md`), `instrucoes_ia` em texto livre, assinatura da legenda e se faz o primeiro comentário.
 - **Agenda:** `posts_dia_max`, janela `hora_inicio`–`hora_fim`, `intervalo_min` entre posts do mesmo portal e em quais redes posta.
 - **Conexão Meta:** IDs e token da Página (criptografado), conta do Instagram e status da conexão.
@@ -145,3 +145,7 @@ São do módulo de site (`10-site-dos-portais.md`). A contagem de visitas é agr
 - Listas pequenas ficam em colunas `TEXT` com JSON, sempre lidas e gravadas por funções do núcleo, nunca montadas à mão.
 - Estados são strings curtas, validadas no PHP contra a lista deste documento.
 - Exclusões em cascata vêm das chaves estrangeiras. Arquivos em `uploads/` são apagados pelo PHP.
+
+## Migrações
+
+Cada mudança de tabela vira um arquivo em `database/migracoes/AAAAMMDD_descricao.sql` (um comando por `;`). `app/Migracoes.php` roda os que faltam a cada acesso ao painel e anota o nome na tabela `migracoes` (`arquivo` PK, `aplicada_em`). Assim o banco acompanha o código que chega pelo git, sem phpMyAdmin. Comando que falha só porque a coluna ou a tabela já existe conta como feito (banco novo, criado pelo `schema.sql`, que já traz tudo).

@@ -45,10 +45,12 @@
     }
 
     function visualAtual(template) {
-        var logo = urlsLocais.logo || (valor('remover_logo') ? null : base.logo);
-        var neg = urlsLocais.logo_negativo || (valor('remover_logo_negativo') ? null : base.logoNegativo);
+        var logo = urlsLocais.logo || base.logo;
+        var neg = urlsLocais.logo_negativo || base.logoNegativo;
         return {
             template: template || valor('template') || 'faixa',
+            templateStory: template ? null : (valor('template_story') || null),
+            alinhamento: valor('alinhamento_card') === 'centro' ? 'centro' : 'esquerda',
             corPrimaria: valor('cor_primaria'),
             corSecundaria: valor('cor_secundaria'),
             corTexto: valor('cor_texto'),
@@ -131,6 +133,16 @@
         if (inp) { inp.addEventListener('change', function () { urlDoArquivo(inp, nome); agendar(); }); }
     });
 
+    // "Remover logo": marca o campo escondido e salva o portal, para o card voltar a mostrar o nome
+    document.querySelectorAll('[data-remover-logo]').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            var campo = form.elements[botao.dataset.removerLogo];
+            if (!campo) { return; }
+            campo.value = '1';
+            if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+        });
+    });
+
     if (campoArquivoFoto) {
         campoArquivoFoto.addEventListener('change', function () {
             urlDoArquivo(campoArquivoFoto, 'foto');
@@ -205,7 +217,7 @@
             .then(function (blob) {
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = (base.slug || 'portal') + '-' + valor('template') + '-' + formato + '.jpg';
+                a.download = (base.slug || 'portal') + '-' + (formato === 'story' ? (valor('template_story') || valor('template')) : valor('template')) + '-' + formato + '.jpg';
                 document.body.appendChild(a);
                 a.click();
                 setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);

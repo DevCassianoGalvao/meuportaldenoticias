@@ -32,6 +32,27 @@ $templateAtual = $visual['template'];
             </div>
         </fieldset>
 
+        <div class="grade-campos">
+            <div class="campo">
+                <label for="c-template_story">Modelo do Story</label>
+                <select id="c-template_story" name="template_story">
+                    <option value="">O mesmo do feed</option>
+                    <?php foreach (Cards::TEMPLATES as $slug => [$nome]): ?>
+                        <option value="<?= e($slug) ?>"<?= (($visual['templateStory'] ?? null) === $slug) ? ' selected' : '' ?>><?= e($nome) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="campo__ajuda">Escolha outro modelo só para o Story e compare na prévia ao lado.</p>
+            </div>
+            <div class="campo">
+                <label for="c-alinhamento_card">Alinhamento do texto</label>
+                <select id="c-alinhamento_card" name="alinhamento_card">
+                    <option value="esquerda"<?= (($visual['alinhamento'] ?? 'esquerda') === 'esquerda') ? ' selected' : '' ?>>À esquerda</option>
+                    <option value="centro"<?= (($visual['alinhamento'] ?? '') === 'centro') ? ' selected' : '' ?>>Centralizado</option>
+                </select>
+                <p class="campo__ajuda">Vale para o título, a editoria e o rodapé do card.</p>
+            </div>
+        </div>
+
         <hr class="divisor">
         <h2 class="secao-titulo">Cores</h2>
         <div class="cores">
@@ -85,8 +106,8 @@ $templateAtual = $visual['template'];
 
         <hr class="divisor">
         <h2 class="secao-titulo">Logo</h2>
-        <?php foreach (['logo' => ['Logo', 'PNG com fundo transparente funciona melhor. Nos cards, ele aparece numa pílula branca.'],
-                        'logo_negativo' => ['Logo para fundo escuro (opcional)', 'Versão clara do logo. Se existir, os cards usam ela sem a pílula branca.']] as $campoLogo => [$rotLogo, $ajudaLogo]): ?>
+        <?php foreach (['logo' => ['Logo', 'PNG com fundo transparente funciona melhor. Com logo, o card mostra só o logo, sem moldura. Sem logo, ele mostra o nome do portal.'],
+                        'logo_negativo' => ['Logo para fundo escuro (opcional)', 'Versão clara do logo, para fotos escuras. Se existir, os cards usam ela no lugar do logo comum.']] as $campoLogo => [$rotLogo, $ajudaLogo]): ?>
             <div class="campo<?= isset($erros[$campoLogo]) ? ' campo--erro' : '' ?>">
                 <span class="campo__rotulo"><?= e($rotLogo) ?></span>
                 <div class="pre-logo">
@@ -97,7 +118,10 @@ $templateAtual = $visual['template'];
                         <label class="so-leitor" for="c-<?= e($campoLogo) ?>">Enviar <?= e(mb_strtolower($rotLogo)) ?></label>
                         <input type="file" id="c-<?= e($campoLogo) ?>" name="<?= e($campoLogo) ?>" accept="image/png,image/jpeg,image/webp" data-previa="pre-<?= e($campoLogo) ?>">
                         <p class="campo__ajuda"><?= e($ajudaLogo) ?> Até 10 MB.</p>
-                        <?php if (!empty($valores[$campoLogo])): ?><?= opcao('remover_' . $campoLogo, 'Remover', []) ?><?php endif; ?>
+                        <?php if (!empty($valores[$campoLogo])): ?>
+                            <input type="hidden" name="remover_<?= e($campoLogo) ?>" value="">
+                            <button class="botao botao--pequeno" type="button" data-remover-logo="remover_<?= e($campoLogo) ?>">Remover <?= $campoLogo === 'logo' ? 'logo' : 'logo para fundo escuro' ?></button>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <?php if (isset($erros[$campoLogo])): ?><p class="campo__erro"><?= e($erros[$campoLogo]) ?></p><?php endif; ?>

@@ -27,6 +27,7 @@ $abaDoCampo = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$dados, $erros] = Portais::lerFormulario($id ?: null);
     $logosEnviados = [];
+    $logosRemovidos = [];
     foreach (['logo', 'logo_negativo'] as $campoLogo) {
         if (!empty($_FILES[$campoLogo]) && ($_FILES[$campoLogo]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             try {
@@ -50,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Portais::trocarLogo($id, (string) salvar_imagem_enviada($campoLogo, 'portais/' . $id, str_replace('_', '-', $campoLogo)), $campoLogo);
                 } elseif ($portal && post_bool('remover_' . $campoLogo)) {
                     Portais::removerLogo($id, $campoLogo);
+                    $logosRemovidos[] = $campoLogo;
                 }
             }
             if ($dados['tem_site']) {
@@ -83,8 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($dados['posts_dia_max'] * 2 > 40) {
                 flash('atencao', 'Atenção: com ' . $dados['posts_dia_max'] . ' posts por dia, o portal pode chegar perto do limite de 50 publicações do Instagram em 24 horas.');
             }
-            flash('ok', $portal ? 'Portal salvo.' : 'Portal criado. Agora envie o logo, ligue as fontes e conecte as redes.');
-            redirecionar(rota('portal', ['id' => $id]) . (post('meta_acao') !== '' || post('meta_pagina') !== '' ? '#redes' : ''));
+            flash('ok', $portal
+                ? ($logosRemovidos ? 'Logo removido. Os cards voltam a mostrar o nome do portal.' : 'Portal salvo.')
+                : 'Portal criado. Agora envie o logo, ligue as fontes e conecte as redes.');
+            redirecionar(rota('portal', ['id' => $id]) . (post('meta_acao') !== '' || post('meta_pagina') !== '' ? '#redes' : ($logosRemovidos ? '#aparencia' : '')));
         } catch (Throwable $e) {
             registrar_log('erro', 'portais', $e->getMessage());
             $erros['nome'] = 'Não consegui salvar: ' . $e->getMessage();

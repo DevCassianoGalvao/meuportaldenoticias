@@ -53,6 +53,7 @@ Quem for programar neste repositório (pessoa ou IA) deve ler também o [CLAUDE.
   - sites que não mostram o endereço do painel nem o e-mail do dono;
   - `ferramentas/nova-senha.php` para quem esqueceu a senha.
   Revisão de ponta a ponta num SQLite com as travas do modo estrito do MySQL (tamanho de texto, inteiros e datas).
+- **Ajustes nos cards:** com logo, o card mostra só o logo (sem a moldura branca), com botão "Remover logo"; o Story pode ter modelo próprio; o alinhamento do texto (esquerda ou centro) é escolhido por portal. O banco se atualiza sozinho com `app/Migracoes.php`.
 - **Instalação pelo navegador:** sem `config.php`, o painel abre `configurar.php`, que confere o banco, gera a `chave_app` e grava o arquivo. O `.htaccess` da pasta da rede manda tudo para `painel/` quando a pasta é a raiz do domínio (como na Napoleon), sem expor `config.php`, `storage/` nem `.git/`.
 - **O que falta para entrar no ar** (detalhes em `docs/13-pendencias.md`): domínio do painel com HTTPS, instalação na Napoleon, chaves de IA, Brevo, contas da Meta e o teste real de cada fase (critérios em `docs/12`).
 

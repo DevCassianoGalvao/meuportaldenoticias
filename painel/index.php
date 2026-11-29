@@ -55,6 +55,7 @@ if ($p === 'entrar') {
 }
 
 exigir_login();
+Migracoes::aplicar(); // atualiza o banco quando chega código novo (database/migracoes)
 
 // "Conectar com Facebook": vai para o login da Meta e volta em meta-retorno (docs/06)
 if ($p === 'meta-conectar' || $p === 'meta-retorno') {

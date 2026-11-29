@@ -52,6 +52,8 @@ final class Cards
     {
         return [
             'template'      => isset(self::TEMPLATES[$p['template'] ?? '']) ? $p['template'] : 'faixa',
+            'templateStory' => isset(self::TEMPLATES[$p['template_story'] ?? '']) ? $p['template_story'] : null,
+            'alinhamento'   => ($p['alinhamento_card'] ?? '') === 'centro' ? 'centro' : 'esquerda',
             'corPrimaria'   => $p['cor_primaria'] ?? '#C8102E',
             'corSecundaria' => $p['cor_secundaria'] ?? '#14213D',
             'corTexto'      => $p['cor_texto'] ?? '#FFFFFF',
