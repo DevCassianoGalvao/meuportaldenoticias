@@ -24,7 +24,7 @@ abstract class Busca
         $nome = (string) cfg('busca_provedor', '');
         $chave = (string) cfg('busca_chave', '');
         if ($nome === '' || $chave === '') {
-            throw new \RuntimeException('A busca de fotos está desligada. Escolha o provedor e cole a chave em Ajustes › IA.');
+            throw new \RuntimeException('A busca de fotos é opcional e está desligada, então não gera custo. Use as fotos da própria matéria (pelo "Colar link") ou envie uma foto do computador.');
         }
         return match ($nome) {
             'brave' => new Brave($chave),

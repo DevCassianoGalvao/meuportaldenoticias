@@ -20,7 +20,7 @@ Na gaveta de edição, **arraste a foto** no card para escolher a parte que apar
 
 > Dica: confira se você pode usar a foto. Prefira fotos de órgãos públicos, assessorias e bancos de imagens livres.
 
-Para a busca funcionar, é preciso uma chave do Brave Search em [Ajustes › IA](tela:ajustes#ia), no fim da página.
+A busca é **opcional**. Para ela funcionar, é preciso uma chave do Brave Search em [Ajustes › IA](tela:ajustes#ia), no fim da página, e esse serviço pode ser cobrado. Sem a chave, o painel usa as fotos da matéria (quando você usa "Colar link" ou as fontes) e as que você enviar do computador, sem custo.
 
 ## Enviar do computador
 
