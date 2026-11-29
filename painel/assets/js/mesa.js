@@ -456,7 +456,9 @@
             api({ acao: 'buscar_fotos', pauta_id: D.pauta.id, termos: dlgBusca.querySelector('[name="termos"]').value }).then(function (r) {
                 lista.replaceChildren();
                 if (!r.ok) { lista.appendChild(el('li', 'texto-erro', r.erro)); return; }
-                if (!r.resultados.length) { lista.appendChild(el('li', 'ajuda', 'Nada encontrado. Tente outras palavras.')); return; }
+                var buscou = r.consultas && r.consultas.length ? 'Busquei por: ' + r.consultas.join(' · ') : '';
+                if (buscou) { lista.appendChild(el('li', 'ajuda busca__consultas', buscou)); }
+                if (!r.resultados.length) { lista.appendChild(el('li', 'ajuda', 'Nada encontrado. Tente outras palavras, como o que aparece na foto: "atleta correndo", "ônibus", "chuva".')); return; }
                 r.resultados.forEach(function (res) {
                     var li = el('li', 'busca__item');
                     var img = el('img');

@@ -75,7 +75,7 @@ Entrada: uma URL. Saída: `{titulo, resumo, texto, data, imagens[]}`. Busca nest
 
 **Busca na internet** (botão "Buscar fotos" na Mesa):
 - A interface `Fotos\Busca` tem uma implementação por provedor: `Fotos\Pixabay` (grátis, licença livre) e `Fotos\Brave` (pago, fotos com dono). O provedor e a chave ficam em Ajustes › IA.
-- **Pixabay** (https://pixabay.com/api/docs/): busca em português, só fotos, `safesearch`, largura mínima de 1080 px; usa `largeImageURL` (até 1280 px). As regras da API pedem guardar as respostas por 24 horas (o painel guarda em `storage/cache/pixabay-*.json`), baixar a foto para o servidor e mostrar de onde veio. O crédito fica "Autor/Pixabay (imagem ilustrativa)". É o único provedor usado sozinho, quando a pauta não tem foto (`03-fluxo-editorial.md`, seção 5).
+- **Pixabay** (https://pixabay.com/api/docs/): busca em inglês, com as consultas que a IA monta a partir do texto em português (`04-ia-jornalista.md`, "Buscas de foto em inglês"), uma busca por consulta e resultados intercalados; só fotos, `safesearch`, largura mínima de 1080 px; usa `largeImageURL` (até 1280 px). As regras da API pedem guardar as respostas por 24 horas (o painel guarda em `storage/cache/pixabay-*.json`), baixar a foto para o servidor e mostrar de onde veio. O crédito fica "Autor/Pixabay (imagem ilustrativa)". É o único provedor usado sozinho, quando a pauta não tem foto (`03-fluxo-editorial.md`, seção 5).
 - Os termos de busca vêm preenchidos com `termos_busca_imagem` da ficha, e o dono pode editar.
 - Os resultados mostram a miniatura, o domínio de origem e as dimensões.
 - A foto **só é baixada** quando o dono escolhe uma. Ela passa pelas mesmas regras das fotos da fonte e vai para a versão com `foto_origem_tipo = busca`.

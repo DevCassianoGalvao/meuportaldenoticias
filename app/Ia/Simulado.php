@@ -32,6 +32,7 @@ final class Simulado implements Provedor
             $dados = match ($tipo) {
                 'ficha' => $this->ficha($usuario, $esquema),
                 'versoes' => $this->versoes($usuario),
+                'termos_foto' => ['consultas' => ['athlete training', 'runner track']],
                 default => ['resposta' => 'ok'],
             };
         }
@@ -79,6 +80,7 @@ final class Simulado implements Provedor
             'citacoes' => [],
             'servico' => ['quando' => null, 'onde' => null, 'quanto' => null, 'contato' => null],
             'termos_busca_imagem' => [mb_substr($titulo, 0, 60)],
+            'termos_banco_imagem' => ['city street', 'people'],
             'sugestao_descartar' => null,
         ];
     }

@@ -557,6 +557,11 @@ body.com-gaveta {
     list-style: none;
 }
 
+.busca__resultados > .ajuda,
+.busca__resultados > .texto-erro {
+    grid-column: 1 / -1;
+}
+
 .busca__item {
     display: flex;
     flex-direction: column;

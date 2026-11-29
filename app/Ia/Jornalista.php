@@ -112,6 +112,7 @@ TXT;
             . "Instruções:\n"
             . "- citacoes: só falas entre aspas no texto, com o texto exato.\n"
             . "- termos_busca_imagem: 1 a 3 buscas curtas em português, da mais específica (banda, local conhecido, evento) para a mais genérica. A última é sempre genérica, do tipo que um banco de fotos gratuito tem (ex.: \"teste de HIV\", \"ônibus urbano\", \"chuva forte\"). Nunca nomes de pessoas.\n"
+            . "- termos_banco_imagem: 2 ou 3 buscas curtas EM INGLÊS (1 a 3 palavras) para um banco de fotos gratuito, com o que aparece na foto e nada de nomes próprios, siglas ou cidades. Ex.: Bolsa Atleta -> \"athlete training\", \"runner track\"; testes de HIV -> \"blood test\", \"medical laboratory\".\n"
             . "- sugestao_descartar: um motivo curto se o texto for publicidade, aviso sem notícia, conteúdo velho ou sem interesse local; senão null.\n"
             . "- sensivel: true para mortes, crimes, suicídio, abuso, tragédias e temas que pedem cuidado, com o motivo.";
 
@@ -135,6 +136,7 @@ TXT;
             'citacoes' => $lista($d['citacoes'] ?? []),
             'servico' => array_merge(['quando' => null, 'onde' => null, 'quanto' => null, 'contato' => null], is_array($d['servico'] ?? null) ? $d['servico'] : []),
             'termos_busca_imagem' => array_slice($lista($d['termos_busca_imagem'] ?? []), 0, 3),
+            'termos_banco_imagem' => array_slice($lista($d['termos_banco_imagem'] ?? []), 0, 3),
             'sugestao_descartar' => $d['sugestao_descartar'] ?? null,
         ];
         if ($f['resumo'] === '' && !$f['fatos']) {
@@ -155,7 +157,7 @@ TXT;
             'fatos' => $paragrafos,
             'pessoas' => [], 'lugares' => [], 'datas_horarios' => [], 'numeros' => [], 'citacoes' => [],
             'servico' => ['quando' => null, 'onde' => null, 'quanto' => null, 'contato' => null],
-            'termos_busca_imagem' => [], 'sugestao_descartar' => null,
+            'termos_busca_imagem' => [], 'termos_banco_imagem' => [], 'sugestao_descartar' => null,
             'texto_do_editor' => (string) $pauta['instrucoes'],
         ];
     }

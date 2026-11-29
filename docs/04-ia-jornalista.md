@@ -114,6 +114,7 @@ Estas regras entram no prompt de sistema e são o coração da qualidade.
   "citacoes": [{"autor": "Fulano de Tal", "texto": "fala exata da fonte"}],
   "servico": {"quando": null, "onde": null, "quanto": null, "contato": null},
   "termos_busca_imagem": ["banda X show"],
+  "termos_banco_imagem": ["rock concert", "music festival"],
   "sugestao_descartar": null
 }
 ```
@@ -179,3 +180,10 @@ Nas pautas ditadas, as verificações 1 e 2 comparam com o texto do dono.
 ## Custo estimado
 
 Por pauta com 10 portais, a ordem de grandeza é de 4 a 6 mil tokens de entrada e 5 a 7 mil de saída, somando extração e redação. O custo real aparece no dashboard (`09-monitoramento-e-alertas.md`).
+
+## Buscas de foto em inglês
+
+O acervo do Pixabay é marcado em inglês, e uma frase inteira em português traz fotos sem relação. Por isso:
+- A ficha traz `termos_banco_imagem`: 2 ou 3 buscas curtas em inglês com o que aparece na foto, sem nomes próprios (Bolsa Atleta → `athlete training`, `runner track`). A foto ilustrativa automática usa essas buscas, uma por vez.
+- No botão "Buscar fotos", o texto que o dono escreve em português passa por `Ia\TermosDeFoto::paraBanco`: uma chamada pequena (tarefa `termos_foto`, até 200 tokens de saída) que devolve as buscas em inglês. A resposta fica em `storage/cache/termos-foto-*.json`, então o mesmo texto não é pago duas vezes. A Mesa mostra "Busquei por: …".
+- Sem IA (sem chave, teto atingido ou erro), a busca vai em português com as 3 palavras principais do texto.

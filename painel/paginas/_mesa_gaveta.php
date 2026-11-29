@@ -86,7 +86,9 @@ declare(strict_types=1);
                 <input id="b-termos" name="termos" maxlength="120" required>
                 <button class="botao" type="submit">Buscar</button>
             </div>
-            <p class="ajuda">Fotos da internet quase sempre têm dono. Confira a origem antes de escolher. A foto só é baixada quando você escolhe.</p>
+            <p class="ajuda"><?= cfg('busca_provedor', '') === 'pixabay'
+                ? 'Escreva o assunto em português, como "atleta correndo". O painel traduz para o inglês do Pixabay. As fotos têm licença livre e o crédito vai junto.'
+                : 'Fotos da internet quase sempre têm dono. Confira a origem antes de escolher. A foto só é baixada quando você escolhe.' ?></p>
             <ul class="busca__resultados" data-resultados aria-live="polite"></ul>
         </div>
         <div class="dialogo__rodape">

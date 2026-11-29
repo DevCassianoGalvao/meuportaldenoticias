@@ -16,11 +16,45 @@ final class Pixabay extends Busca
     {
     }
 
-    public function buscar(string $termos): array
+    /** Buscas usadas na última chamada (para a Mesa mostrar o que foi procurado). @var string[] */
+    public array $consultasUsadas = [];
+
+    /** Texto em português do dono ou da pauta: vira 2 ou 3 buscas em inglês antes de ir ao Pixabay. */
+    public function buscar(string $termos, ?int $pautaId = null): array
+    {
+        $t = \Ia\TermosDeFoto::paraBanco($termos, $pautaId);
+        return $this->buscarConsultas($t['consultas'], $t['idioma']);
+    }
+
+    /**
+     * Uma busca por consulta, resultados intercalados (o 1º de cada, depois o 2º…), sem repetir foto.
+     * @param string[] $consultas
+     */
+    public function buscarConsultas(array $consultas, string $idioma = 'en'): array
+    {
+        $this->consultasUsadas = array_values(array_filter(array_map('trim', $consultas)));
+        $listas = [];
+        foreach ($this->consultasUsadas as $c) {
+            $listas[] = $this->consultar($c, $idioma);
+        }
+        $saida = [];
+        $vistas = [];
+        for ($i = 0; $i < 20 && count($saida) < 24; $i++) {
+            foreach ($listas as $l) {
+                if (isset($l[$i]) && !isset($vistas[$l[$i]['imagem']])) {
+                    $vistas[$l[$i]['imagem']] = true;
+                    $saida[] = $l[$i];
+                }
+            }
+        }
+        return $saida;
+    }
+
+    private function consultar(string $termos, string $idioma): array
     {
         $params = [
-            'key' => $this->chave, 'q' => mb_substr($termos, 0, 100), 'lang' => 'pt', 'image_type' => 'photo',
-            'safesearch' => 'true', 'per_page' => 20, 'min_width' => 1080,
+            'key' => $this->chave, 'q' => mb_substr($termos, 0, 100), 'lang' => $idioma === 'pt' ? 'pt' : 'en', 'image_type' => 'photo',
+            'safesearch' => 'true', 'per_page' => 12, 'min_width' => 1080,
         ];
         $arquivoCache = PASTA_STORAGE . '/cache/pixabay-' . sha1(json_encode($params)) . '.json';
         $json = null;

@@ -131,42 +131,46 @@ final class Fotos
     }
 
     /**
-     * Pauta sem foto que sirva: busca no Pixabay e baixa até $quantas fotos ilustrativas, tentando os termos em ordem.
+     * Pauta sem foto que sirva: busca no Pixabay e baixa até $quantas fotos ilustrativas, uma busca em inglês por vez,
+     * na ordem (da mais ligada ao assunto para a mais genérica).
      * Não lança erro: se a busca falhar, a pauta segue sem foto e o motivo vai para o Registro.
-     * @param string[] $termos
+     * @param string[] $consultas buscas em inglês
      * @return array<int,array> itens para pautas.imagens
      */
-    public static function ilustrativas(int $pautaId, array $termos, int $quantas, float $prazo): array
+    public static function ilustrativas(int $pautaId, array $consultas, int $quantas, float $prazo): array
     {
         if (!\Fotos\Busca::automatica() || $quantas < 1) {
             return [];
         }
         $saida = [];
         $vistas = [];
-        foreach (array_unique(array_filter(array_map('trim', $termos))) as $termo) {
+        foreach (array_unique(array_filter(array_map('trim', $consultas))) as $consulta) {
             if (count($saida) >= $quantas || microtime(true) > $prazo) {
                 break;
             }
             try {
-                $resultados = \Fotos\Busca::provedor()->buscar($termo);
+                $prov = \Fotos\Busca::provedor();
+                $resultados = $prov instanceof \Fotos\Pixabay ? $prov->buscarConsultas([$consulta], 'en') : $prov->buscar($consulta, $pautaId);
             } catch (RuntimeException $e) {
                 registrar_log('aviso', 'fotos', 'Foto ilustrativa: ' . $e->getMessage());
                 break;
             }
-            foreach (array_slice($resultados, 0, 6) as $res) {
-                if (count($saida) >= $quantas || microtime(true) > $prazo || isset($vistas[$res['imagem']])) {
+            // só a primeira foto de cada busca, para variar o assunto entre os portais
+            foreach (array_slice($resultados, 0, 4) as $res) {
+                if (microtime(true) > $prazo || isset($vistas[$res['imagem']])) {
                     continue;
                 }
                 $vistas[$res['imagem']] = true;
                 try {
                     $saida[] = self::daBusca($pautaId, $res['imagem'], $res['pagina'], $res['origem']);
+                    break;
                 } catch (RuntimeException $e) {
                     registrar_log('aviso', 'fotos', 'Foto ilustrativa ignorada (' . $res['imagem'] . '): ' . $e->getMessage());
                 }
             }
         }
         if ($saida) {
-            registrar_log('info', 'fotos', 'Pauta ' . $pautaId . ': ' . count($saida) . ' foto(s) ilustrativa(s) do Pixabay.');
+            registrar_log('info', 'fotos', 'Pauta ' . $pautaId . ': ' . count($saida) . ' foto(s) ilustrativa(s) do Pixabay (' . implode('; ', $consultas) . ').');
         }
         return $saida;
     }

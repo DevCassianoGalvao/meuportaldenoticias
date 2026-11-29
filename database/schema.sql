@@ -299,7 +299,7 @@ CREATE TABLE IF NOT EXISTS uso_ia (
   id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   provedor         VARCHAR(20) NOT NULL,   -- anthropic | openai | gemini
   modelo           VARCHAR(80) NOT NULL,
-  tarefa           VARCHAR(30) NOT NULL,   -- extrair | redigir | ditar | classificar | refazer
+  tarefa           VARCHAR(30) NOT NULL,   -- extrair | redigir | ditar | classificar | refazer | termos_foto
   pauta_id         INT UNSIGNED NULL,
   tokens_entrada   INT UNSIGNED NOT NULL DEFAULT 0,
   tokens_saida     INT UNSIGNED NOT NULL DEFAULT 0,

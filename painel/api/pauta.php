@@ -92,7 +92,9 @@ try {
             if (mb_strlen($termos) < 2) {
                 responder_erro('Escreva o que buscar.');
             }
-            responder_json(['ok' => true, 'resultados' => array_slice(Fotos\Busca::provedor()->buscar(mb_substr($termos, 0, 120)), 0, 20)]);
+            $prov = Fotos\Busca::provedor();
+            $resultados = array_slice($prov->buscar(mb_substr($termos, 0, 200), $pautaId), 0, 24);
+            responder_json(['ok' => true, 'resultados' => $resultados, 'consultas' => $prov instanceof Fotos\Pixabay ? $prov->consultasUsadas : []]);
 
         case 'escolher_foto':
             pauta_ou_erro($pautaId);

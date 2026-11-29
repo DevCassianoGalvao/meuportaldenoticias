@@ -13,7 +13,7 @@ final class Brave extends Busca
     {
     }
 
-    public function buscar(string $termos): array
+    public function buscar(string $termos, ?int $pautaId = null): array
     {
         $url = 'https://api.search.brave.com/res/v1/images/search?' . http_build_query([
             'q' => $termos, 'count' => 20, 'country' => 'BR', 'search_lang' => 'pt-br', 'safesearch' => 'strict',

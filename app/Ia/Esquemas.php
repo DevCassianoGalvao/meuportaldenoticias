@@ -46,9 +46,18 @@ final class Esquemas
             'citacoes'           => self::lista(self::objeto(['autor' => self::texto(), 'texto' => self::texto()])),
             'servico'            => self::objeto(['quando' => self::textoOuNulo(), 'onde' => self::textoOuNulo(), 'quanto' => self::textoOuNulo(), 'contato' => self::textoOuNulo()]),
             'termos_busca_imagem' => self::lista(self::texto()),
+            'termos_banco_imagem' => self::lista(self::texto()),
             'sugestao_descartar' => self::textoOuNulo(),
         ]);
         $e['title'] = 'ficha';
+        return $e;
+    }
+
+    /** Buscas em inglês para banco de fotos (Ia\TermosDeFoto) */
+    public static function termosFoto(): array
+    {
+        $e = self::objeto(['consultas' => self::lista(self::texto())]);
+        $e['title'] = 'termos_foto';
         return $e;
     }
 

@@ -42,6 +42,7 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
 - [x] Logo sem moldura (a etiqueta com o nome só aparece sem logo), botão "Remover logo", modelo de Story separado do feed e alinhamento do texto por portal (esquerda ou centro)
 - [x] Migrações do banco aplicadas sozinhas (`app/Migracoes.php`)
 - [x] Fotos do corpo da matéria com crédito do fotógrafo (site, legenda e campo na gaveta) e foto ilustrativa automática do Pixabay quando a matéria não tem foto
+- [x] Buscas do Pixabay traduzidas para o inglês pela IA (ficha `termos_banco_imagem` e `Ia\TermosDeFoto`), com cache e reserva em português sem IA
 - [x] Botão "Baixar em JPEG" na aba Aparência (testa a conversão sem precisar de pauta)
 - **Critério:** os JPEGs baixados saem com 1080×1350 e 1080×1920 exatos, com as fontes certas, no Chrome e no Edge, para os 5 templates com títulos de 30 e de 90 caracteres.
   - Verificado no Chrome (sem cabeça, via Playwright):

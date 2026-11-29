@@ -14,7 +14,7 @@ Cada versão tem o campo **"Crédito da foto"** na gaveta, logo abaixo da foto. 
 
 ## Foto ilustrativa automática (Pixabay)
 
-Se a matéria não tiver foto que sirva, o painel busca uma **foto ilustrativa no Pixabay** ao gerar as versões, com os termos que a IA sugere (por exemplo, "teste de HIV"). O Pixabay é gratuito e as fotos têm licença livre. O crédito sai como "Autor/Pixabay (imagem ilustrativa)".
+Se a matéria não tiver foto que sirva, o painel busca uma **foto ilustrativa no Pixabay** ao gerar as versões, com buscas em inglês que a IA monta a partir do assunto, porque o acervo do Pixabay é marcado em inglês. Por exemplo, "Bolsa Atleta" vira "athlete training" e "runner track". O Pixabay é gratuito e as fotos têm licença livre. O crédito sai como "Autor/Pixabay (imagem ilustrativa)".
 
 Para ligar: crie uma conta grátis em pixabay.com, copie a chave em pixabay.com/api/docs e cole em [Ajustes › IA](tela:ajustes#ia), no fim da página, escolhendo **Pixabay** como provedor.
 
@@ -25,7 +25,7 @@ Na gaveta de edição, **arraste a foto** no card para escolher a parte que apar
 ## Buscar fotos
 
 1. Na gaveta, clique em **"Buscar fotos"**. Os termos já vêm preenchidos quando a IA sugere algum.
-2. Ajuste o campo "O que buscar" e clique em "Buscar".
+2. Escreva em português o que deve aparecer na foto (por exemplo, "atleta correndo") e clique em "Buscar". Com o Pixabay, o painel traduz para o inglês e mostra o que buscou. A tradução usa uma chamada bem pequena da IA, guardada para não ser paga duas vezes.
 3. Os resultados mostram o site de origem e o tamanho. A foto só é baixada quando você clica em **"Usar esta foto"**.
 
 > Dica: confira se você pode usar a foto. Prefira fotos de órgãos públicos, assessorias e bancos de imagens livres.

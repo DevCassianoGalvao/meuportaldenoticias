@@ -66,7 +66,7 @@ final class Versoes
             $titulosTravados = array_column(Db::all("SELECT titulo_card FROM versoes WHERE pauta_id = ? AND status IN ('agendada','publicada','parcial')", [$pautaId]), 'titulo_card');
             $geradas = $portaisGerar ? Jornalista::redigir($pauta, $ficha, $portaisGerar, $titulosTravados, ($pauta['origem'] === 'ditada' ? 'ditar' : 'redigir')) : [];
             if ($geradas) {
-                self::fotoIlustrativaSeFaltar($pautaId, $ficha, count($geradas));
+                self::fotoIlustrativaSeFaltar($pauta, $ficha, count($geradas));
             }
 
             Db::transacao(function () use ($pautaId, $pauta, $ficha, $geradas, $portais) {
@@ -287,21 +287,29 @@ final class Versoes
 
     /**
      * Sem nenhuma foto da matéria (a página não tinha, ou o site bloqueou o download): busca fotos ilustrativas
-     * no Pixabay, se estiver ligado. Termos da ficha, e por último o nome da editoria (menos nas sensíveis).
+     * no Pixabay, se estiver ligado, com as buscas em inglês da ficha e, por último, a editoria (menos nas sensíveis).
      */
-    private static function fotoIlustrativaSeFaltar(int $pautaId, array $ficha, int $versoes): void
+    private static function fotoIlustrativaSeFaltar(array $pauta, array $ficha, int $versoes): void
     {
+        $pautaId = (int) $pauta['id'];
         $imagens = json_decode((string) Db::val('SELECT imagens FROM pautas WHERE id = ?', [$pautaId]), true) ?: [];
         if (array_filter($imagens, fn($i) => !empty($i['local'])) || !\Fotos\Busca::automatica()) {
             return;
         }
-        $termos = array_values((array) ($ficha['termos_busca_imagem'] ?? []));
-        $editoria = Jornalista::editorias()[$ficha['editoria_slug'] ?? ''] ?? null;
-        if ($editoria && empty($ficha['sensivel']) && empty($editoria['sensivel'])) {
-            $termos[] = $editoria['nome'];
-        }
         tempo_limite(120);
-        foreach (Fotos::ilustrativas($pautaId, $termos, min(3, $versoes), microtime(true) + 25) as $item) {
+        $consultas = array_values((array) ($ficha['termos_banco_imagem'] ?? []));
+        if (!$consultas) {
+            // ficha antiga, sem as buscas em inglês
+            $assunto = implode(', ', (array) ($ficha['termos_busca_imagem'] ?? [])) ?: (string) $pauta['titulo_original'];
+            $t = \Ia\TermosDeFoto::paraBanco($assunto, $pautaId);
+            $consultas = $t['idioma'] === 'en' ? $t['consultas'] : [];
+        }
+        $slug = (string) ($ficha['editoria_slug'] ?? '');
+        $editoria = Jornalista::editorias()[$slug] ?? null;
+        if (isset(\Ia\TermosDeFoto::EDITORIAS[$slug]) && empty($ficha['sensivel']) && empty($editoria['sensivel'])) {
+            $consultas[] = \Ia\TermosDeFoto::EDITORIAS[$slug];
+        }
+        foreach (Fotos::ilustrativas($pautaId, $consultas, min(3, $versoes), microtime(true) + 25) as $item) {
             self::acrescentarFotoNaPauta($pautaId, $item);
         }
     }

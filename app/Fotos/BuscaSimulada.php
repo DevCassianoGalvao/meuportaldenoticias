@@ -6,7 +6,7 @@ namespace Fotos;
 /** Modo simulado (config simular.busca): devolve as fotos de exemplo do painel. */
 final class BuscaSimulada extends Busca
 {
-    public function buscar(string $termos): array
+    public function buscar(string $termos, ?int $pautaId = null): array
     {
         $saida = [];
         foreach (['exemplo-1.jpg', 'exemplo-2.jpg'] as $n) {
