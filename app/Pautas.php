@@ -161,7 +161,7 @@ final class Pautas
         return $id;
     }
 
-    /** "Colar link": extrai a matéria na hora. Se o endereço já virou pauta, devolve a existente. @return array{id:int, nova:bool} */
+    /** "Colar link": extrai a matéria na hora. Se o endereço já virou pauta, devolve a existente. @return array{id:int, nova:bool, fotos:int, candidatas:int} */
     public static function criarDeLink(string $url): array
     {
         $url = trim($url);
@@ -170,7 +170,7 @@ final class Pautas
         }
         $existente = Db::one('SELECT id, status, titulo_normalizado FROM pautas WHERE hash_url = ?', [Url::hash($url)]);
         if ($existente && !($existente['status'] === 'descartada' && $existente['titulo_normalizado'] === null)) {
-            return ['id' => (int) $existente['id'], 'nova' => false];
+            return ['id' => (int) $existente['id'], 'nova' => false, 'fotos' => 0, 'candidatas' => 0];
         }
         $resp = Http::buscar($url);
         $m = Extrator::materia($resp['corpo'], $resp['url'], $resp['tipo']);
@@ -189,12 +189,13 @@ final class Pautas
             'texto_original' => $m['texto'], 'portais_marcados' => '[]', 'status' => 'nova',
             'publicada_fonte_em' => $m['data'], 'criado_em' => $agora, 'atualizado_em' => $agora,
         ]);
+        $imagens = [];
         if ($m['imagens']) {
             $imagens = Fotos::baixarDaPauta($id, $m['imagens'], $resp['url'], microtime(true) + 40);
             Db::update('pautas', ['imagens' => $imagens ? json_encode($imagens, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null], 'id = ?', [$id]);
         }
-        registrar_log('info', 'mesa', 'Pauta criada por link: ' . mb_substr($m['titulo'], 0, 120));
-        return ['id' => $id, 'nova' => true];
+        registrar_log('info', 'mesa', 'Pauta criada por link: ' . mb_substr($m['titulo'], 0, 120) . ' (fotos: ' . count($imagens) . ' de ' . count($m['imagens']) . ')');
+        return ['id' => $id, 'nova' => true, 'fotos' => count($imagens), 'candidatas' => count($m['imagens'])];
     }
 
     public static function descartar(int $id): void

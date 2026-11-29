@@ -16,6 +16,12 @@ abstract class Busca
      */
     abstract public function buscar(string $termos): array;
 
+    /** A busca é opcional: só existe quando o dono escolheu um provedor e colou a chave. */
+    public static function ligada(): bool
+    {
+        return !empty(config('simular')['busca']) || ((string) cfg('busca_provedor', '') !== '' && (string) cfg('busca_chave', '') !== '');
+    }
+
     public static function provedor(): self
     {
         if (!empty(config('simular')['busca'])) {

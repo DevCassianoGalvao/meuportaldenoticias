@@ -54,7 +54,7 @@ declare(strict_types=1);
             <ul class="fotos__lista fotos__lista--escolha" data-g-fotos></ul>
             <p class="ajuda" data-g-foto-origem></p>
             <div class="acoes">
-                <button class="botao botao--pequeno" type="button" data-buscar-fotos data-para-versao>Buscar fotos</button>
+                <?php if (Fotos\Busca::ligada()): ?><button class="botao botao--pequeno" type="button" data-buscar-fotos data-para-versao>Buscar fotos</button><?php endif; ?>
                 <label class="botao botao--pequeno botao--arquivo">Enviar foto<input type="file" accept="image/jpeg,image/png,image/webp" data-enviar-foto data-para-versao hidden></label>
             </div>
         </fieldset>

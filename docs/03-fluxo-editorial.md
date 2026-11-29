@@ -75,6 +75,8 @@ Ordem de preferência para cada versão:
 
 O sistema nunca gera imagem com IA.
 
+O botão "Buscar fotos" só aparece quando a busca está ligada em Ajustes › IA; sem ela, a Mesa usa as fotos da fonte e as enviadas do computador.
+
 ## 6. Agendamento escalonado
 
 Quando o dono clica em "Aprovar e agendar", acontece isto:

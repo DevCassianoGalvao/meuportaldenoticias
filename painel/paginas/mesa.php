@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (preg_match('~^(https?://|www\.)\S+$~i', trim(post('texto')))) {
                 tempo_limite(90);
                 $r = Pautas::criarDeLink(trim(post('texto')));
-                flash('atencao', 'Você colou um endereço, então abri a matéria pelo "Colar link". Marque os portais e gere as versões.');
+                flash('atencao', 'Você colou um endereço, então abri a matéria pelo "Colar link".' . ($r['nova'] && $r['fotos'] === 0 ? ' Ela veio sem foto: envie uma do computador.' : ' Marque os portais e gere as versões.'));
                 redirecionar(rota('mesa', ['pauta' => $r['id']]));
             }
             $id = Pautas::criarDitada(
@@ -26,7 +26,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (post('acao') === 'colar_link') {
             tempo_limite(90);
             $r = Pautas::criarDeLink(post('url'));
-            flash($r['nova'] ? 'ok' : 'atencao', $r['nova'] ? 'Matéria lida. Marque os portais e gere as versões.' : 'Esse endereço já virou pauta. Abri a pauta que existe.');
+            if (!$r['nova']) {
+                flash('atencao', 'Esse endereço já virou pauta. Abri a pauta que existe.');
+            } elseif ($r['fotos'] > 0) {
+                flash('ok', 'Matéria lida, com ' . $r['fotos'] . ($r['fotos'] === 1 ? ' foto' : ' fotos') . '. Marque os portais e gere as versões.');
+            } elseif ($r['candidatas'] > 0) {
+                flash('atencao', 'Matéria lida, mas não consegui usar a foto dela (o site bloqueou o download ou a imagem é pequena demais). Envie uma foto do computador.');
+            } else {
+                flash('atencao', 'Matéria lida, mas a página não tem foto que eu consiga usar. Envie uma foto do computador.');
+            }
             redirecionar(rota('mesa', ['pauta' => $r['id']]));
         }
     } catch (RuntimeException $e) {
@@ -251,7 +259,7 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
             <div class="fotos__cabeca">
                 <h3>Fotos</h3>
                 <div class="acoes">
-                    <button class="botao botao--pequeno" type="button" data-buscar-fotos>Buscar fotos</button>
+                    <?php if (Fotos\Busca::ligada()): ?><button class="botao botao--pequeno" type="button" data-buscar-fotos>Buscar fotos</button><?php endif; ?>
                     <label class="botao botao--pequeno botao--arquivo">Enviar foto<input type="file" accept="image/jpeg,image/png,image/webp" data-enviar-foto hidden></label>
                 </div>
             </div>
@@ -262,7 +270,7 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>
-                <p class="ajuda">Esta pauta não tem foto. Busque uma na internet ou envie do computador.</p>
+                <p class="ajuda"><?= Fotos\Busca::ligada() ? 'Esta pauta não tem foto. Busque uma na internet ou envie do computador.' : 'Esta pauta não tem foto. Envie uma do computador.' ?></p>
             <?php endif; ?>
         </div>
 

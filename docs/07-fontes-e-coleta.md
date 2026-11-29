@@ -60,7 +60,7 @@ Entrada: uma URL. Saída: `{titulo, resumo, texto, data, imagens[]}`. Busca nest
 **Detalhes:**
 - **Codificação:** respeita o `charset` da página e converte para UTF-8 com `mb_convert_encoding`.
 - **Texto:** parágrafos separados por linha em branco, entidades HTML decodificadas, espaços normalizados, limite de 20 mil caracteres.
-- **Imagens:** junta `og:image`, as imagens do JSON-LD e as `<img>` / `<figure>` dentro do corpo, com suas legendas (`figcaption` e `alt`).
+- **Imagens:** junta `og:image`, as imagens do JSON-LD e as `<img>` / `<figure>` dentro do corpo, com suas legendas (`figcaption` e `alt`). Imagem que o próprio site declara como principal (`og:image`, `twitter:image`, JSON-LD) só é descartada pelo nome do arquivo (logo, ícone, favicon, `default`…), porque a pasta costuma se chamar `facebook_thumb` ou `share`. Nas imagens do corpo, o filtro também olha banner, compartilhamento e redes sociais. Depois de "Colar link", a Mesa diz quantas fotos vieram e, se nenhuma serviu, por quê.
 
 ## Fotos (`Fotos`)
 

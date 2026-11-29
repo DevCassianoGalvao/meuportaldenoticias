@@ -427,19 +427,19 @@ final class Extrator
 
         // imagens: og:image, twitter:image, JSON-LD, imagens do corpo
         $imagens = [];
-        $adicionar = function (?string $u, string $legenda = '') use (&$imagens, $base): void {
+        $adicionar = function (?string $u, string $legenda = '', bool $declarada = false) use (&$imagens, $base): void {
             if (!$u) {
                 return;
             }
             $r = Url::resolver($base, $u);
-            if ($r && preg_match('~^https?://~i', $r) && self::imagemUtil($r)) {
+            if ($r && preg_match('~^https?://~i', $r) && self::imagemUtil($r, $declarada)) {
                 $imagens[] = ['url' => $r, 'legenda' => Texto::limpar($legenda)];
             }
         };
-        $adicionar($meta['og:image'] ?? null);
-        $adicionar($meta['twitter:image'] ?? ($meta['twitter:image:src'] ?? null));
+        $adicionar($meta['og:image'] ?? null, '', true);
+        $adicionar($meta['twitter:image'] ?? ($meta['twitter:image:src'] ?? null), '', true);
         foreach (self::urlsDeImagemLd($ld['image'] ?? null) as $u) {
-            $adicionar($u);
+            $adicionar($u, '', true);
         }
         if ($corpoNo) {
             foreach ($xp->query('.//img', $corpoNo) ?: [] as $img) {
@@ -709,14 +709,26 @@ final class Extrator
         return null;
     }
 
-    /** Descarta o que claramente não é foto de matéria. */
-    private static function imagemUtil(string $url): bool
+    /**
+     * Descarta o que claramente não é foto de matéria.
+     * $declarada: imagem que o próprio site indica como a principal (og:image, twitter:image, JSON-LD). Nela só olhamos o nome
+     * do arquivo, porque a pasta costuma ter nomes como "facebook_thumb" ou "share" e a foto é boa.
+     */
+    private static function imagemUtil(string $url, bool $declarada = false): bool
     {
         $caminho = strtolower((string) parse_url($url, PHP_URL_PATH));
         if (preg_match('/\.(svg|gif|ico)$/', $caminho)) {
             return false;
         }
-        return !preg_match('~(logo|icon|avatar|sprite|pixel|banner|placeholder|blank|loading|emoji|gravatar|favicon|share|whatsapp|facebook|twitter|instagram|publicidade|/ads?/)~', $caminho);
+        $arquivo = basename($caminho);
+        if (preg_match('~(logo|icon|avatar|sprite|pixel|placeholder|blank|loading|emoji|gravatar|favicon|default)~', $arquivo)) {
+            return false;
+        }
+        if ($declarada) {
+            return true;
+        }
+        return !preg_match('~(banner|share|whatsapp|facebook|twitter|instagram|publicidade)~', $arquivo)
+            && !preg_match('~/(ads?|banners?|logos?|icons?|avatars?)/~', $caminho);
     }
 
     /** Remove repetidas, inclusive a mesma foto em tamanhos diferentes (…-300x200.jpg). */
