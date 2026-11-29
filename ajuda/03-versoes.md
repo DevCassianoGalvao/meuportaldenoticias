@@ -50,7 +50,11 @@ Confira cada aviso e marque **"Conferido"**. Se for um erro, corrija o texto ant
 
 ## Postar agora
 
-Para notícia urgente. Sai em 2 minutos, com 1 a 3 minutos entre um portal e outro, mesmo fora da janela de horário. Urgentes passam na frente na fila.
+Publica logo: sai em 2 minutos, com 1 a 3 minutos entre um portal e outro, mesmo fora da janela de horário. **Não** coloca a tarja "Urgente" no card.
+
+## Tarja "Urgente"
+
+No topo da pauta, a caixa **Tarja "Urgente" no card** troca a tarja da editoria por "Urgente", em vermelho. Use só para notícia urgente de verdade. Dá para ligar e desligar mesmo com a pauta já agendada: o painel refaz os cards e mantém os horários.
 
 ## Reescrever todas
 

@@ -51,7 +51,7 @@ Para cada versão, a folha de contato mostra o card de feed renderizado ao vivo 
 
 **Ações:**
 - **Aprovar e agendar:** aprova as versões selecionadas (todas por padrão). Ver seção 6.
-- **Postar agora:** o mesmo, mas como urgente (seção 7).
+- **Postar agora:** o mesmo, com horários imediatos (seção 7). Não muda o card.
 - **Reescrever todas:** gera as versões de novo, guardando as edições manuais só se o dono pedir.
 - **Descartar pauta:** vai para `descartada`.
 
@@ -109,13 +109,15 @@ para cada portal p em ordem:
 
 **Limite do Instagram:** cada pauta consome 2 publicações por conta (feed e Story). O formulário do portal avisa se `posts_dia_max × 2` passar de 40, para manter folga em relação ao limite da Meta de 50 publicações pela API em 24 horas.
 
-## 7. Postar agora (urgente)
+## 7. Postar agora
 
-Usa o mesmo fluxo, com estas diferenças:
+Só muda os horários. A tarja "Urgente" do card é outra escolha: a caixa **Tarja "Urgente" no card** no topo da pauta (`pautas.urgente`), que também vem marcada quando o dono marca "Urgente" ao escrever a pauta. Ligar ou desligar a tarja redesenha os cards e refaz os que já estão agendados, sem mudar o horário.
+
+O "Postar agora" usa o mesmo fluxo, com estas diferenças:
 - `inicio = agora + 2 min`;
 - intervalo entre portais aleatório de 1 a 3 minutos;
 - ignora a janela de horário, o `intervalo_min` e o `posts_dia_max` (mas avisa se passar do limite diário);
-- o cron de publicação processa os urgentes primeiro.
+- o cron de publicação processa primeiro as pautas com tarja "Urgente" e, entre as outras, as de horário mais cedo.
 
 ## 8. Depois de agendado
 

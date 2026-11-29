@@ -53,12 +53,10 @@ final class Agenda
                 $plano[] = ['versao_id' => (int) $v['id'], 'portal_id' => (int) $p['id'], 'portal' => $p['nome'], 'horario' => $t->format('Y-m-d H:i:s'), 'redes' => $redes, 'aviso' => $aviso];
             }
             $pautaId = (int) $versoes[0][0]['pauta_id'];
-            if ($urgente) {
-                Db::update('pautas', ['urgente' => 1], 'id = ?', [$pautaId]);
-            }
+            // "Postar agora" só muda os horários; a tarja "Urgente" do card é escolha separada (pautas.urgente)
             Versoes::atualizarStatusPauta($pautaId);
             usort($plano, fn($a, $b) => strcmp($a['horario'], $b['horario']));
-            registrar_log('info', 'agenda', 'Pauta ' . $pautaId . ($urgente ? ' (urgente)' : '') . ': ' . count($plano) . ' portais agendados.');
+            registrar_log('info', 'agenda', 'Pauta ' . $pautaId . ($urgente ? ' (postar agora)' : '') . ': ' . count($plano) . ' portais agendados.');
             return $plano;
         });
     }

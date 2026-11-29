@@ -115,6 +115,11 @@ try {
             }
             responder_json($saida);
 
+        case 'tarja_urgente':
+            pauta_ou_erro($pautaId);
+            Db::update('pautas', ['urgente' => post_bool('urgente'), 'atualizado_em' => agora()], 'id = ?', [$pautaId]);
+            responder_json(['ok' => true]);
+
         case 'descartar':
             pauta_ou_erro($pautaId);
             Pautas::descartar($pautaId);

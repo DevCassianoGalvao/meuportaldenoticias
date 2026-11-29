@@ -234,10 +234,15 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
                 <?php if ($pauta['url']): ?><br><a href="<?= e($pauta['url']) ?>" target="_blank" rel="noopener noreferrer">Abrir o original</a><?php endif; ?>
             </p>
             <div class="chips">
-                <?= $pauta['urgente'] ? etiqueta('Urgente', 'erro') : '' ?>
                 <?= ($editoriaPauta['sensivel'] ?? 0) || !empty($ficha['sensivel']) ? etiqueta('Sensível' . (!empty($ficha['motivo_sensivel']) ? ': ' . $ficha['motivo_sensivel'] : ''), 'atencao') : '' ?>
                 <?= $pauta['origem'] === 'ditada' ? etiqueta($pauta['modo_ditado'] === 'desenvolver' ? 'Ditada: desenvolver' : 'Ditada: fiel', 'lapis') : '' ?>
             </div>
+            <?php if (!in_array($pauta['status'], ['publicada', 'descartada'], true)): ?>
+                <label class="opcao pauta__urgente">
+                    <input type="checkbox" data-tarja-urgente<?= marcado($pauta['urgente']) ?>>
+                    <span class="opcao__texto">Tarja "Urgente" no card <span class="ajuda" data-tarja-status role="status"></span></span>
+                </label>
+            <?php endif; ?>
         </header>
 
         <?php if ($pauta['erro'] && in_array($pauta['status'], ['erro', 'em_revisao', 'nova'], true)): ?>
@@ -400,7 +405,7 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
                 </div>
             </fieldset>
             <?php endif; ?>
-            <?= opcao('urgente', 'Urgente', [], 'A tarja do card vira "Urgente". Na hora de aprovar, use "Postar agora".') ?>
+            <?= opcao('urgente', 'Urgente', [], 'A tarja do card vira "Urgente". Para publicar em seguida, use "Postar agora" na aprovação.') ?>
         </div>
         <div class="dialogo__rodape">
             <button class="botao" type="button" data-fechar>Cancelar</button>

@@ -542,6 +542,32 @@
             function (e) { status('A versão foi salva, mas não consegui refazer os cards: ' + e.message, true); });
     }
 
+    /* ---------- Tarja "Urgente" (só o visual do card; o horário é do "Postar agora") ---------- */
+
+    var tarja = document.querySelector('[data-tarja-urgente]');
+    if (tarja) {
+        tarja.addEventListener('change', function () {
+            var aviso = document.querySelector('[data-tarja-status]');
+            var ligar = tarja.checked;
+            tarja.disabled = true;
+            aviso.textContent = 'Salvando…';
+            api({ acao: 'tarja_urgente', pauta_id: D.pauta.id, urgente: ligar ? '1' : '' }).then(function (r) {
+                if (!r.ok) { tarja.checked = !ligar; tarja.disabled = false; aviso.textContent = r.erro; return; }
+                D.pauta.urgente = ligar;
+                D.versoes.forEach(function (v) { desenharCopia(v); });
+                if (atual) { previas(); }
+                // versões já agendadas: o card que vai ao ar precisa ser refeito
+                var agendadas = D.versoes.filter(function (v) { return v.status === 'agendada'; });
+                if (!agendadas.length) { tarja.disabled = false; aviso.textContent = 'Salvo.'; return; }
+                aviso.textContent = 'Refazendo os cards agendados…';
+                agendadas.reduce(function (p, v) { return p.then(function () { return cardsDe(v); }); }, Promise.resolve())
+                    .then(function () { aviso.textContent = 'Salvo. Cards agendados refeitos; os horários continuam os mesmos.'; },
+                        function (e) { aviso.textContent = 'Salvo, mas não consegui refazer algum card: ' + e.message; })
+                    .then(function () { tarja.disabled = false; });
+            });
+        });
+    }
+
     /* ---------- Aprovar e agendar / Postar agora ---------- */
 
     var dlgAgenda = document.getElementById('dlg-agenda');
