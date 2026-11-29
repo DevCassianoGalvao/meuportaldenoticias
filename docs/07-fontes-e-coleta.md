@@ -60,7 +60,8 @@ Entrada: uma URL. Saída: `{titulo, resumo, texto, data, imagens[]}`. Busca nest
 **Detalhes:**
 - **Codificação:** respeita o `charset` da página e converte para UTF-8 com `mb_convert_encoding`.
 - **Texto:** parágrafos separados por linha em branco, entidades HTML decodificadas, espaços normalizados, limite de 20 mil caracteres.
-- **Imagens:** junta `og:image`, as imagens do JSON-LD e as `<img>` / `<figure>` dentro do corpo, com suas legendas (`figcaption` e `alt`). Imagem que o próprio site declara como principal (`og:image`, `twitter:image`, JSON-LD) só é descartada pelo nome do arquivo (logo, ícone, favicon, `default`…), porque a pasta costuma se chamar `facebook_thumb` ou `share`. Nas imagens do corpo, o filtro também olha banner, compartilhamento e redes sociais. Depois de "Colar link", a Mesa diz quantas fotos vieram e, se nenhuma serviu, por quê.
+- **Imagens:** primeiro as `<img>` da matéria, na ordem da página, numa área que vai do título (`h1`) até o fim do corpo, porque a foto de abertura costuma ficar entre os dois. Pula `header`, `footer`, `nav`, `aside`, formulários e blocos de "leia também", colunistas e publicidade. Para cada uma pega o maior arquivo disponível (link em volta da miniatura, `data-orig-file`/`data-large-file`, o maior item do `srcset`, `<picture><source>`, `data-src` e afins). Depois entram as imagens que o site declara como principal (JSON-LD, `og:image`, `twitter:image`), que só são descartadas pelo nome do arquivo (logo, ícone, favicon, `default`…), porque a pasta costuma se chamar `facebook_thumb` ou `share`. A mesma foto em outro tamanho ou recorte (`-300x200`, `_0`, `-scaled`, pasta de estilo) conta uma vez só, e fica a da matéria.
+- **Crédito da foto:** procura em `data-credit`, `figcaption` e elementos de legenda ou crédito do bloco da foto, `title`, `alt`, na linha logo depois da foto e, nas declaradas, em `creditText`/`author`/`copyrightHolder` do JSON-LD. Reconhece "Foto: …", "Fotos: …", "Crédito: …", "Foto por …", "(Divulgação)", "Divulgação/PMNF", "Reprodução/…" e "Nome/Órgão". Sem crédito na página, usa "Reprodução/{nome do site}". Depois de "Colar link", a Mesa diz quantas fotos vieram e, se nenhuma serviu, por quê.
 
 ## Fotos (`Fotos`)
 
@@ -70,10 +71,11 @@ Entrada: uma URL. Saída: `{titulo, resumo, texto, data, imagens[]}`. Busca nest
 - descarta proporções extremas (mais largas que 3:1 ou mais altas que 1:3), que costumam ser logos e banners;
 - descarta duplicadas por hash do arquivo;
 - redimensiona para no máximo 2160 px no lado maior e salva em JPEG (qualidade 88) em `uploads/pautas/{pauta_id}/`;
-- guarda `{url, local, largura, altura, legenda, origem}` em `pautas.imagens`.
+- guarda `{url, local, largura, altura, legenda, origem, credito}` em `pautas.imagens`.
 
 **Busca na internet** (botão "Buscar fotos" na Mesa):
-- A interface `Fotos\Busca` tem uma implementação por provedor. O provedor escolhido e a chave ficam em Configurações (ver `13-pendencias.md`).
+- A interface `Fotos\Busca` tem uma implementação por provedor: `Fotos\Pixabay` (grátis, licença livre) e `Fotos\Brave` (pago, fotos com dono). O provedor e a chave ficam em Ajustes › IA.
+- **Pixabay** (https://pixabay.com/api/docs/): busca em português, só fotos, `safesearch`, largura mínima de 1080 px; usa `largeImageURL` (até 1280 px). As regras da API pedem guardar as respostas por 24 horas (o painel guarda em `storage/cache/pixabay-*.json`), baixar a foto para o servidor e mostrar de onde veio. O crédito fica "Autor/Pixabay (imagem ilustrativa)". É o único provedor usado sozinho, quando a pauta não tem foto (`03-fluxo-editorial.md`, seção 5).
 - Os termos de busca vêm preenchidos com `termos_busca_imagem` da ficha, e o dono pode editar.
 - Os resultados mostram a miniatura, o domínio de origem e as dimensões.
 - A foto **só é baixada** quando o dono escolhe uma. Ela passa pelas mesmas regras das fotos da fonte e vai para a versão com `foto_origem_tipo = busca`.

@@ -70,12 +70,15 @@ O botão mostra o motivo, por exemplo: "Falta conferir 2 alertas".
 Ordem de preferência para cada versão:
 1. As fotos da própria fonte, distribuídas em rodízio: com 3 fotos e 10 portais, cada foto vai para 3 ou 4 portais.
 2. Se houver só uma foto, todos usam a mesma, com enquadramentos (`foto_foco`) levemente diferentes, sem cortar rostos. A IA não tem como saber onde estão os rostos, então o padrão é o centro e o dono ajusta.
-3. Se a pauta não tiver foto, ou se a IA sugerir `termos_busca_imagem` (show, banda, local conhecido), a Mesa mostra o botão "Buscar fotos" com esses termos já preenchidos. Os resultados aparecem como opções, com a origem visível, e **só são baixados quando o dono escolhe um**.
-4. O dono também pode enviar uma foto do computador.
+3. **Sem nenhuma foto da matéria** (a página não tinha, ou o site bloqueou o download) e com o **Pixabay** ligado em Ajustes › IA, "Gerar versões" busca sozinho até 3 fotos ilustrativas com os `termos_busca_imagem` da ficha e, por último, o nome da editoria (menos nas editorias sensíveis). As fotos do Pixabay têm licença livre; o crédito fica "Autor/Pixabay (imagem ilustrativa)". Se a busca falhar, a pauta segue sem foto e o motivo vai para o Registro.
+4. Se a pauta não tiver foto, ou se a IA sugerir `termos_busca_imagem` (show, banda, local conhecido), a Mesa mostra o botão "Buscar fotos" com esses termos já preenchidos. Os resultados aparecem como opções, com a origem visível, e **só são baixados quando o dono escolhe um**.
+5. O dono também pode enviar uma foto do computador.
+
+**Crédito:** cada foto da pauta guarda um `credito`, que vai para `versoes.foto_credito` quando a foto entra na versão. O dono edita na gaveta ("Crédito da foto"). O crédito aparece como "Foto: …" no site e numa linha no fim da legenda das redes.
 
 O sistema nunca gera imagem com IA.
 
-O botão "Buscar fotos" só aparece quando a busca está ligada em Ajustes › IA; sem ela, a Mesa usa as fotos da fonte e as enviadas do computador.
+O botão "Buscar fotos" só aparece quando a busca está ligada em Ajustes › IA (Pixabay ou Brave Search); sem ela, a Mesa usa as fotos da fonte e as enviadas do computador. Só o Pixabay é usado sem o dono escolher, porque as fotos da busca na web têm dono.
 
 ## 6. Agendamento escalonado
 

@@ -425,41 +425,34 @@ final class Extrator
             }
         }
 
-        // imagens: og:image, twitter:image, JSON-LD, imagens do corpo
+        // imagens: primeiro as da matéria (área do título e do corpo, na ordem da página, com crédito),
+        // depois as que o site declara como principal (og:image, twitter:image, JSON-LD)
+        $nomeSite = Texto::limpar($meta['og:site_name'] ?? '');
         $imagens = [];
-        $adicionar = function (?string $u, string $legenda = '', bool $declarada = false) use (&$imagens, $base): void {
+        $adicionar = function (?string $u, string $legenda = '', string $credito = '', bool $declarada = false) use (&$imagens, $base): void {
             if (!$u) {
                 return;
             }
-            $r = Url::resolver($base, $u);
+            $r = Url::resolver($base, trim($u));
             if ($r && preg_match('~^https?://~i', $r) && self::imagemUtil($r, $declarada)) {
-                $imagens[] = ['url' => $r, 'legenda' => Texto::limpar($legenda)];
+                $imagens[] = ['url' => $r, 'legenda' => Texto::limpar($legenda), 'credito' => $credito];
             }
         };
-        $adicionar($meta['og:image'] ?? null, '', true);
-        $adicionar($meta['twitter:image'] ?? ($meta['twitter:image:src'] ?? null), '', true);
+        foreach (self::imagensDaMateria($xp, $corpoNo) as [$fonteImg, $legenda, $credito]) {
+            $adicionar($fonteImg, $legenda, $credito);
+        }
+        $creditoLd = self::creditoDoLd($ld['image'] ?? null);
         foreach (self::urlsDeImagemLd($ld['image'] ?? null) as $u) {
-            $adicionar($u, '', true);
+            $adicionar($u, (string) ($ld['image']['caption'] ?? ''), $creditoLd, true);
         }
-        if ($corpoNo) {
-            foreach ($xp->query('.//img', $corpoNo) ?: [] as $img) {
-                /** @var DOMElement $img */
-                $fonteImg = self::melhorOrigemImagem($img);
-                $legenda = '';
-                $fig = $img->parentNode;
-                for ($i = 0; $i < 3 && $fig; $i++, $fig = $fig->parentNode) {
-                    if ($fig instanceof DOMElement && $fig->nodeName === 'figure') {
-                        $fc = $xp->query('.//figcaption', $fig);
-                        $legenda = $fc && $fc->length ? $fc->item(0)->textContent : '';
-                        break;
-                    }
-                }
-                if ($legenda === '') {
-                    $legenda = $img->getAttribute('alt');
-                }
-                $adicionar($fonteImg, $legenda);
-            }
+        $adicionar($meta['og:image'] ?? null, $meta['og:image:alt'] ?? '', $creditoLd, true);
+        $adicionar($meta['twitter:image'] ?? ($meta['twitter:image:src'] ?? null), '', $creditoLd, true);
+        $imagens = self::unirImagens($imagens);
+        foreach ($imagens as &$im) {
+            // sem crédito na página: o padrão do jornalismo é "Reprodução/Nome do site"
+            $im['credito'] = $im['credito'] !== '' ? $im['credito'] : 'Reprodução/' . ($nomeSite !== '' ? $nomeSite : Url::host($url));
         }
+        unset($im);
 
         $canonica = null;
         $c = $xp->query('//link[@rel="canonical"][@href]');
@@ -472,9 +465,9 @@ final class Extrator
             'resumo'    => $resumo,
             'texto'     => $texto,
             'data'      => $data,
-            'imagens'   => self::unirImagens($imagens),
+            'imagens'   => $imagens,
             'canonica'  => $canonica,
-            'nome_site' => Texto::limpar($meta['og:site_name'] ?? ''),
+            'nome_site' => $nomeSite,
         ];
     }
 
@@ -682,13 +675,33 @@ final class Extrator
 
     private static function melhorOrigemImagem(DOMElement $img): ?string
     {
-        $srcset = $img->getAttribute('srcset') ?: $img->getAttribute('data-srcset');
-        if ($srcset !== '') {
-            $melhor = null;
-            $maior = 0;
-            foreach (explode(',', $srcset) as $parte) {
+        // link em volta da miniatura apontando para a foto grande (galerias e "ampliar")
+        $a = $img->parentNode;
+        for ($n = 0; $n < 2 && $a instanceof DOMElement; $n++, $a = $a->parentNode) {
+            if ($a->nodeName === 'a' && preg_match('~\.(jpe?g|png|webp)(\?|$)~i', $a->getAttribute('href'))) {
+                return $a->getAttribute('href');
+            }
+        }
+        foreach (['data-orig-file', 'data-large-file', 'data-full-url', 'data-full', 'data-src-large', 'data-large_image'] as $at) {
+            $v = trim($img->getAttribute($at));
+            if ($v !== '' && !str_starts_with($v, 'data:')) {
+                return $v;
+            }
+        }
+        $conjuntos = [$img->getAttribute('srcset'), $img->getAttribute('data-srcset'), $img->getAttribute('data-lazy-srcset')];
+        if ($img->parentNode instanceof DOMElement && $img->parentNode->nodeName === 'picture') {
+            foreach ($img->parentNode->childNodes as $src) {
+                if ($src instanceof DOMElement && $src->nodeName === 'source') {
+                    $conjuntos[] = $src->getAttribute('srcset') ?: $src->getAttribute('data-srcset');
+                }
+            }
+        }
+        $melhor = null;
+        $maior = 0;
+        foreach ($conjuntos as $srcset) {
+            foreach (explode(',', (string) $srcset) as $parte) {
                 $p = preg_split('/\s+/', trim($parte));
-                if (!empty($p[0])) {
+                if (!empty($p[0]) && !str_starts_with($p[0], 'data:')) {
                     $peso = isset($p[1]) ? (int) $p[1] : 1;
                     if ($peso >= $maior) {
                         $maior = $peso;
@@ -696,17 +709,169 @@ final class Extrator
                     }
                 }
             }
-            if ($melhor) {
-                return $melhor;
-            }
         }
-        foreach (['data-src', 'data-lazy-src', 'data-original', 'src'] as $a) {
-            $v = trim($img->getAttribute($a));
+        if ($melhor) {
+            return $melhor;
+        }
+        foreach (['data-src', 'data-lazy-src', 'data-original', 'data-lazy', 'src'] as $at) {
+            $v = trim($img->getAttribute($at));
             if ($v !== '' && !str_starts_with($v, 'data:')) {
                 return $v;
             }
         }
         return null;
+    }
+
+    /**
+     * Imagens da matéria na ordem da página: a área vai do título ao fim do corpo (a foto de abertura costuma ficar
+     * entre os dois). Pula cabeçalho, rodapé, menus, "leia também", colunistas e publicidade.
+     * @return array<int,array{0:?string,1:string,2:string}> [endereço, legenda, crédito]
+     */
+    private static function imagensDaMateria(DOMXPath $xp, ?DOMElement $corpo): array
+    {
+        if (!$corpo) {
+            return [];
+        }
+        $area = $corpo;
+        for ($n = 0, $no = $corpo->parentNode; $n < 5 && $no instanceof DOMElement && $no->nodeName !== 'body'; $n++, $no = $no->parentNode) {
+            $h1 = $xp->query('.//h1', $no);
+            if ($h1 && $h1->length) {
+                $area = $no;
+                break;
+            }
+        }
+        $saida = [];
+        foreach ($xp->query('.//img', $area) ?: [] as $img) {
+            /** @var DOMElement $img */
+            if (self::foraDaMateria($img, $area)) {
+                continue;
+            }
+            [$legenda, $credito] = self::legendaECredito($img, $xp);
+            $saida[] = [self::melhorOrigemImagem($img), $legenda, $credito];
+        }
+        return $saida;
+    }
+
+    private static function foraDaMateria(DOMElement $img, DOMElement $area): bool
+    {
+        for ($no = $img->parentNode; $no instanceof DOMElement && $no !== $area; $no = $no->parentNode) {
+            if (in_array($no->nodeName, ['aside', 'nav', 'footer', 'header', 'form'], true)) {
+                return true;
+            }
+            $cls = strtolower($no->getAttribute('class') . ' ' . $no->getAttribute('id'));
+            if ($cls !== ' ' && preg_match('~(' . self::LIXO_CLASSES . '|mais-lidas|colunista|ultimas|recomend|ads?-|anuncio)~', $cls)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return array{0:string,1:string} [legenda, crédito] */
+    private static function legendaECredito(DOMElement $img, DOMXPath $xp): array
+    {
+        $textos = [];
+        foreach (['data-credit', 'data-credito', 'data-author', 'data-caption', 'title', 'alt'] as $at) {
+            if (trim($img->getAttribute($at)) !== '') {
+                $textos[$at] = trim($img->getAttribute($at));
+            }
+        }
+        $legenda = '';
+        // o "bloco da foto": a própria imagem ou o menor elemento em volta dela com pouco texto (figure, div da foto)
+        $bloco = $img;
+        for ($n = 0, $pai = $img->parentNode; $n < 3 && $pai instanceof DOMElement && $pai->nodeName !== 'body'; $n++, $pai = $pai->parentNode) {
+            if (mb_strlen(trim($pai->textContent)) > 400 || $xp->query('.//img', $pai)->length > 1) {
+                break;
+            }
+            $bloco = $pai;
+            if ($pai->nodeName === 'figure') {
+                break;
+            }
+        }
+        if ($bloco !== $img) {
+            $q = $xp->query('.//figcaption | .//*[contains(@class,"credit") or contains(@class,"credito") or contains(@class,"caption") or contains(@class,"legenda") or contains(@class,"wp-caption-text") or contains(@class,"autor-foto") or contains(@class,"foto-autor")]', $bloco);
+            foreach ($q ?: [] as $c) {
+                $textos['bloco' . count($textos)] = Texto::limpar($c->textContent);
+            }
+            if ($q && $q->length) {
+                $legenda = Texto::limpar($q->item(0)->textContent);
+            }
+        }
+        // linha logo depois do bloco ("Foto: Fulano/Prefeitura", "Divulgação/PMNF")
+        $prox = $bloco->nextSibling;
+        while ($prox && !($prox instanceof DOMElement) && trim($prox->textContent) === '') {
+            $prox = $prox->nextSibling;
+        }
+        if ($prox && mb_strlen(trim($prox->textContent)) < 160) {
+            $textos['depois'] = Texto::limpar($prox->textContent);
+        }
+        $credito = '';
+        foreach (['data-credit', 'data-credito', 'data-author'] as $at) {
+            if (isset($textos[$at])) {
+                $credito = self::limparCredito($textos[$at]);
+                break;
+            }
+        }
+        if ($credito === '') {
+            foreach ($textos as $t) {
+                $c = self::creditoDoTexto($t);
+                if ($c !== '') {
+                    $credito = $c;
+                    break;
+                }
+            }
+        }
+        if ($legenda === '') {
+            $legenda = $textos['alt'] ?? '';
+        }
+        return [$legenda, $credito];
+    }
+
+    /** Acha "Foto: Fulano", "Crédito: ...", "(Foto: Divulgação)", "Fulano/Agência Brasil" num texto curto. */
+    public static function creditoDoTexto(string $t): string
+    {
+        $t = Texto::limpar($t);
+        if ($t === '') {
+            return '';
+        }
+        if (preg_match('~\b(?:fotos?|foto\s*de\s*capa|cr[ée]ditos?|imagem|fotografia|reprodu[çc][ãa]o)\s*(?:[:\-–—|]|por\b)\s*([^()\n|]{2,120})~iu', $t, $m)) {
+            return self::limparCredito($m[1]);
+        }
+        // "Divulgação/PMNF" sozinho, ou "(Divulgação)" no fim da legenda
+        if (preg_match('~(?:^|\()\s*((?:divulga[çc][ãa]o|reprodu[çc][ãa]o|arquivo\s+pessoal|arquivo)(?:\s*/\s*[^()\n|]{2,80})?)\s*(?:\)|$)~iu', $t, $m)) {
+            return self::limparCredito($m[1]);
+        }
+        if (mb_strlen($t) <= 80 && preg_match('~^[\p{Lu}][\p{L} .\']{2,40}\s*/\s*[\p{L}][\p{L} .\']{1,40}$~u', $t)) {
+            return self::limparCredito($t); // "Fulano de Tal/Agência Brasil"
+        }
+        return '';
+    }
+
+    private static function limparCredito(string $c): string
+    {
+        $c = Texto::limpar($c);
+        $c = preg_replace('~^(?:fotos?|cr[ée]ditos?|imagem)\s*[:\-–—]\s*~iu', '', $c) ?? $c;
+        $c = trim($c, " \t.;,)(-–—");
+        return mb_substr($c, 0, 120);
+    }
+
+    private static function creditoDoLd(mixed $img): string
+    {
+        if (!is_array($img)) {
+            return '';
+        }
+        if (array_is_list($img)) {
+            return isset($img[0]) ? self::creditoDoLd($img[0]) : '';
+        }
+        foreach (['creditText', 'copyrightHolder', 'author', 'creator'] as $k) {
+            $v = $img[$k] ?? null;
+            if (is_array($v)) {
+                $v = $v['name'] ?? ($v[0]['name'] ?? null);
+            }
+            if (is_string($v) && trim($v) !== '') {
+                return self::limparCredito($v);
+            }
+        }
+        return isset($img['caption']) && is_string($img['caption']) ? self::creditoDoTexto($img['caption']) : '';
     }
 
     /**
@@ -731,17 +896,24 @@ final class Extrator
             && !preg_match('~/(ads?|banners?|logos?|icons?|avatars?)/~', $caminho);
     }
 
-    /** Remove repetidas, inclusive a mesma foto em tamanhos diferentes (…-300x200.jpg). */
+    /**
+     * Remove repetidas, inclusive a mesma foto em outro tamanho ou recorte (…-300x200.jpg, …_0.jpg, -scaled,
+     * pasta de estilo do Drupal). Fica a primeira, que é a da matéria; o crédito e a legenda que faltarem vêm da repetida.
+     */
     private static function unirImagens(array $imagens): array
     {
         $saida = [];
         $vistas = [];
         foreach ($imagens as $i) {
-            $sem = preg_replace('/[-_]\d{2,4}x\d{2,4}(\.\w+)$/', '$1', explode('?', $i['url'])[0]) ?? $i['url'];
-            $chave = Url::host($i['url']) . strtolower((string) parse_url($sem, PHP_URL_PATH));
+            $nome = strtolower(pathinfo((string) parse_url($i['url'], PHP_URL_PATH), PATHINFO_FILENAME));
+            $nome = preg_replace('/([-_]\d{2,4}x\d{2,4}|-scaled|-e\d{10,}|_\d{1,2}|-\d{1,2})+$/', '', $nome) ?? $nome;
+            $chave = Url::host($i['url']) . '|' . $nome;
             if (isset($vistas[$chave])) {
-                if ($i['legenda'] !== '' && $saida[$vistas[$chave]]['legenda'] === '') {
-                    $saida[$vistas[$chave]]['legenda'] = $i['legenda'];
+                $k = $vistas[$chave];
+                foreach (['legenda', 'credito'] as $campo) {
+                    if (($i[$campo] ?? '') !== '' && ($saida[$k][$campo] ?? '') === '') {
+                        $saida[$k][$campo] = $i[$campo];
+                    }
                 }
                 continue;
             }

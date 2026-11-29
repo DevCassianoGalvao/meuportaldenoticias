@@ -292,6 +292,8 @@
         });
         var origem = { fonte: 'Foto da fonte', busca: 'Foto achada na busca', upload: 'Foto enviada por você' }[atual.foto_origem_tipo] || '';
         g('[data-g-foto-origem]').textContent = atual.foto ? origem + (atual.foto_origem_url ? ': ' + atual.foto_origem_url : '') : 'Esta versão está sem foto.';
+        var credito = g('[data-g-campo="foto_credito"]');
+        if (credito) { credito.value = atual.foto_credito || ''; } // a foto trocou: o crédito acompanha
     }
 
     function status(texto, erro) {

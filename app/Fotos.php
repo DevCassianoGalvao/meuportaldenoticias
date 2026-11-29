@@ -43,7 +43,7 @@ final class Fotos
             if ($r === null) {
                 continue;
             }
-            $saida[] = $r + ['legenda' => (string) ($c['legenda'] ?? ''), 'origem' => $origem];
+            $saida[] = $r + ['legenda' => (string) ($c['legenda'] ?? ''), 'origem' => $origem, 'credito' => (string) ($c['credito'] ?? '')];
         }
         return $saida;
     }
@@ -125,7 +125,50 @@ final class Fotos
         if ($r === null) {
             throw new RuntimeException('Essa foto não serve: é pequena demais (menos de ' . self::LARGURA_MINIMA . ' px de largura), tem formato estranho ou já está na pauta.');
         }
-        return ['url' => str_starts_with($imagem, 'simulado:') ? null : ($pagina ?: $imagem), 'local' => $r['local'], 'largura' => $r['largura'], 'altura' => $r['altura'], 'legenda' => '', 'origem' => 'busca', 'credito' => $origem];
+        $pixabay = str_ends_with($origem, 'Pixabay');
+        return ['url' => str_starts_with($imagem, 'simulado:') ? null : ($pagina ?: $imagem), 'local' => $r['local'], 'largura' => $r['largura'], 'altura' => $r['altura'],
+            'legenda' => $pixabay ? 'Imagem ilustrativa' : '', 'origem' => 'busca', 'credito' => $pixabay ? $origem . ' (imagem ilustrativa)' : $origem];
+    }
+
+    /**
+     * Pauta sem foto que sirva: busca no Pixabay e baixa até $quantas fotos ilustrativas, tentando os termos em ordem.
+     * Não lança erro: se a busca falhar, a pauta segue sem foto e o motivo vai para o Registro.
+     * @param string[] $termos
+     * @return array<int,array> itens para pautas.imagens
+     */
+    public static function ilustrativas(int $pautaId, array $termos, int $quantas, float $prazo): array
+    {
+        if (!\Fotos\Busca::automatica() || $quantas < 1) {
+            return [];
+        }
+        $saida = [];
+        $vistas = [];
+        foreach (array_unique(array_filter(array_map('trim', $termos))) as $termo) {
+            if (count($saida) >= $quantas || microtime(true) > $prazo) {
+                break;
+            }
+            try {
+                $resultados = \Fotos\Busca::provedor()->buscar($termo);
+            } catch (RuntimeException $e) {
+                registrar_log('aviso', 'fotos', 'Foto ilustrativa: ' . $e->getMessage());
+                break;
+            }
+            foreach (array_slice($resultados, 0, 6) as $res) {
+                if (count($saida) >= $quantas || microtime(true) > $prazo || isset($vistas[$res['imagem']])) {
+                    continue;
+                }
+                $vistas[$res['imagem']] = true;
+                try {
+                    $saida[] = self::daBusca($pautaId, $res['imagem'], $res['pagina'], $res['origem']);
+                } catch (RuntimeException $e) {
+                    registrar_log('aviso', 'fotos', 'Foto ilustrativa ignorada (' . $res['imagem'] . '): ' . $e->getMessage());
+                }
+            }
+        }
+        if ($saida) {
+            registrar_log('info', 'fotos', 'Pauta ' . $pautaId . ': ' . count($saida) . ' foto(s) ilustrativa(s) do Pixabay.');
+        }
+        return $saida;
     }
 
     /** Foto enviada do computador (campo de arquivo). @return array item para pautas.imagens */

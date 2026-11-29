@@ -47,7 +47,7 @@ try {
 
         case 'salvar_versao':
             $campos = [];
-            foreach (['titulo_card', 'legenda', 'primeiro_comentario', 'titulo_site', 'corpo_site', 'foto_foco'] as $c) {
+            foreach (['titulo_card', 'legenda', 'primeiro_comentario', 'titulo_site', 'corpo_site', 'foto_foco', 'foto_credito'] as $c) {
                 if (isset($_POST[$c])) {
                     $campos[$c] = (string) $_POST[$c];
                 }

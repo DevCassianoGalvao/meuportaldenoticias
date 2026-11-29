@@ -111,7 +111,7 @@ TXT;
             . "EDITORIAS (escolha uma pelo slug):\n" . implode("\n", $lista) . "\n\n"
             . "Instruções:\n"
             . "- citacoes: só falas entre aspas no texto, com o texto exato.\n"
-            . "- termos_busca_imagem: 1 a 3 buscas curtas para achar uma foto do assunto (banda, local conhecido, evento). Lista vazia se não fizer sentido.\n"
+            . "- termos_busca_imagem: 1 a 3 buscas curtas em português, da mais específica (banda, local conhecido, evento) para a mais genérica. A última é sempre genérica, do tipo que um banco de fotos gratuito tem (ex.: \"teste de HIV\", \"ônibus urbano\", \"chuva forte\"). Nunca nomes de pessoas.\n"
             . "- sugestao_descartar: um motivo curto se o texto for publicidade, aviso sem notícia, conteúdo velho ou sem interesse local; senão null.\n"
             . "- sensivel: true para mortes, crimes, suicídio, abuso, tragédias e temas que pedem cuidado, com o motivo.";
 

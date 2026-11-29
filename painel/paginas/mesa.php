@@ -270,7 +270,7 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>
-                <p class="ajuda"><?= Fotos\Busca::ligada() ? 'Esta pauta não tem foto. Busque uma na internet ou envie do computador.' : 'Esta pauta não tem foto. Envie uma do computador.' ?></p>
+                <p class="ajuda"><?= Fotos\Busca::automatica() ? 'Esta pauta não tem foto. Ao gerar as versões, o painel busca uma foto ilustrativa no Pixabay. Você também pode enviar uma do computador.' : (Fotos\Busca::ligada() ? 'Esta pauta não tem foto. Busque uma na internet ou envie do computador.' : 'Esta pauta não tem foto. Envie uma do computador, ou ligue o Pixabay em Ajustes › IA para o painel buscar uma foto ilustrativa sozinho.') ?></p>
             <?php endif; ?>
         </div>
 

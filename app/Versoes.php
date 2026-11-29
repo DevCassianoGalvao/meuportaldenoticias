@@ -11,7 +11,7 @@ use Ia\Verificador;
 final class Versoes
 {
     private const FOCOS = ['50% 50%', '50% 35%', '45% 50%', '55% 50%', '50% 60%', '40% 45%', '60% 45%', '50% 42%'];
-    private const EDITAVEIS = ['titulo_card', 'legenda', 'primeiro_comentario', 'titulo_site', 'corpo_site', 'foto_foco'];
+    private const EDITAVEIS = ['titulo_card', 'legenda', 'primeiro_comentario', 'titulo_site', 'corpo_site', 'foto_foco', 'foto_credito'];
 
     public static function daPauta(int $pautaId, bool $incluirDescartadas = false): array
     {
@@ -65,6 +65,9 @@ final class Versoes
             $pauta['ficha'] = json_encode($ficha, JSON_UNESCAPED_UNICODE);
             $titulosTravados = array_column(Db::all("SELECT titulo_card FROM versoes WHERE pauta_id = ? AND status IN ('agendada','publicada','parcial')", [$pautaId]), 'titulo_card');
             $geradas = $portaisGerar ? Jornalista::redigir($pauta, $ficha, $portaisGerar, $titulosTravados, ($pauta['origem'] === 'ditada' ? 'ditar' : 'redigir')) : [];
+            if ($geradas) {
+                self::fotoIlustrativaSeFaltar($pautaId, $ficha, count($geradas));
+            }
 
             Db::transacao(function () use ($pautaId, $pauta, $ficha, $geradas, $portais) {
                 foreach ($geradas as $pid => $v) {
@@ -217,6 +220,10 @@ final class Versoes
         if (isset($dados['corpo_site'])) {
             $dados['corpo_site'] = Jornalista::htmlPermitido((string) $dados['corpo_site']) ?: null;
         }
+        if (array_key_exists('foto_credito', $dados)) {
+            $c = preg_replace('~^(?:fotos?|cr[ée]dito)\s*:\s*~iu', '', Texto::limpar((string) $dados['foto_credito'])) ?? '';
+            $dados['foto_credito'] = mb_substr($c, 0, 120) ?: null;
+        }
         if (isset($dados['foto_foco']) && !preg_match('/^\d{1,3}% \d{1,3}%$/', (string) $dados['foto_foco'])) {
             unset($dados['foto_foco']);
         }
@@ -278,6 +285,27 @@ final class Versoes
     /*  Fotos                                                              */
     /* ------------------------------------------------------------------ */
 
+    /**
+     * Sem nenhuma foto da matéria (a página não tinha, ou o site bloqueou o download): busca fotos ilustrativas
+     * no Pixabay, se estiver ligado. Termos da ficha, e por último o nome da editoria (menos nas sensíveis).
+     */
+    private static function fotoIlustrativaSeFaltar(int $pautaId, array $ficha, int $versoes): void
+    {
+        $imagens = json_decode((string) Db::val('SELECT imagens FROM pautas WHERE id = ?', [$pautaId]), true) ?: [];
+        if (array_filter($imagens, fn($i) => !empty($i['local'])) || !\Fotos\Busca::automatica()) {
+            return;
+        }
+        $termos = array_values((array) ($ficha['termos_busca_imagem'] ?? []));
+        $editoria = Jornalista::editorias()[$ficha['editoria_slug'] ?? ''] ?? null;
+        if ($editoria && empty($ficha['sensivel']) && empty($editoria['sensivel'])) {
+            $termos[] = $editoria['nome'];
+        }
+        tempo_limite(120);
+        foreach (Fotos::ilustrativas($pautaId, $termos, min(3, $versoes), microtime(true) + 25) as $item) {
+            self::acrescentarFotoNaPauta($pautaId, $item);
+        }
+    }
+
     /** Rodízio das fotos da pauta entre as versões sem foto; com uma foto só, varia o enquadramento. */
     public static function distribuirFotos(int $pautaId, array $portalIds): void
     {
@@ -297,6 +325,7 @@ final class Versoes
             $foco = count($imagens) === 1 ? self::FOCOS[$i % count(self::FOCOS)] : '50% 50%';
             Db::update('versoes', [
                 'foto_local' => $foto['local'], 'foto_origem_url' => $foto['url'] ?? null,
+                'foto_credito' => mb_substr((string) ($foto['credito'] ?? ''), 0, 255) ?: null,
                 'foto_origem_tipo' => ($foto['origem'] ?? 'fonte') === 'busca' ? 'busca' : (($foto['origem'] ?? '') === 'upload' ? 'upload' : 'fonte'),
                 'foto_foco' => $foco,
             ], 'id = ?', [(int) $v['id']]);
@@ -311,7 +340,8 @@ final class Versoes
         foreach ($imagens as $im) {
             if (($im['local'] ?? null) === $local) {
                 $tipo = in_array($im['origem'] ?? 'fonte', ['busca', 'upload'], true) ? $im['origem'] : 'fonte';
-                $dados = ['foto_local' => $local, 'foto_origem_url' => $im['url'] ?? null, 'foto_origem_tipo' => $tipo, 'foto_foco' => '50% 50%', 'atualizado_em' => agora()];
+                $dados = ['foto_local' => $local, 'foto_origem_url' => $im['url'] ?? null, 'foto_origem_tipo' => $tipo, 'foto_foco' => '50% 50%',
+                    'foto_credito' => mb_substr((string) ($im['credito'] ?? ''), 0, 255) ?: null, 'atualizado_em' => agora()];
                 if ($v['status'] === 'aprovada') {
                     $dados += ['card_feed' => null, 'card_story' => null];
                 }
@@ -343,6 +373,7 @@ final class Versoes
             'titulo_site' => $v['titulo_site'], 'corpo_site' => $v['corpo_site'], 'tom_usado' => $v['tom_usado'],
             'foto' => $v['foto_local'] ? url_upload($v['foto_local']) : null, 'foto_local' => $v['foto_local'],
             'foto_origem_tipo' => $v['foto_origem_tipo'], 'foto_origem_url' => $v['foto_origem_url'], 'foto_foco' => $v['foto_foco'],
+            'foto_credito' => $v['foto_credito'] ?? null,
             'alertas' => json_decode((string) $v['alertas'], true) ?: [],
             'bloqueios' => self::bloqueios([$v])[(int) $v['id']] ?? [],
             'horario' => $horario,

@@ -225,7 +225,7 @@ $scripts_extras = ['assets/js/ajustes.js'];
                         <select id="c-busca_provedor" name="busca_provedor">
                             <?php foreach (Fotos\Busca::PROVEDORES as $k => $r): ?><option value="<?= e($k) ?>"<?= escolhido(cfg('busca_provedor', ''), $k) ?>><?= e($r) ?></option><?php endforeach; ?>
                         </select>
-                        <p class="campo__ajuda">Usado pelo botão "Buscar fotos" da Mesa. A foto só é baixada quando você escolhe uma.</p>
+                        <p class="campo__ajuda">A foto da própria matéria sempre vem primeiro. Com o <strong>Pixabay</strong> (grátis, chave em pixabay.com/api/docs), a pauta que chegar sem foto ganha uma foto ilustrativa ao gerar as versões, com crédito do autor. O botão "Buscar fotos" da Mesa usa o mesmo provedor.</p>
                     </div>
                     <div class="campo">
                         <label for="c-busca_chave">Chave da busca</label>
@@ -233,7 +233,7 @@ $scripts_extras = ['assets/js/ajustes.js'];
                         <p class="campo__ajuda"><?= cfg('busca_chave') ? 'Chave salva e criptografada. Deixe em branco para manter.' : 'Ainda sem chave.' ?></p>
                     </div>
                 </div>
-                <p class="campo__ajuda">Fotos da internet quase sempre têm dono. A Mesa mostra de onde cada uma veio antes de você escolher.</p>
+                <p class="campo__ajuda">As fotos do Pixabay têm licença livre. As do Brave Search vêm da internet e quase sempre têm dono: o painel nunca escolhe uma sozinho, e a Mesa mostra de onde cada uma veio.</p>
             </div>
             <div class="formulario__rodape"><button class="botao botao--primario" type="submit">Salvar ajustes de IA</button></div>
         </form>

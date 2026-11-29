@@ -239,6 +239,9 @@ final class Publicador
     public static function legendaFinal(array $versao, array $portal): string
     {
         $fim = '';
+        if (trim((string) ($versao['foto_credito'] ?? '')) !== '') {
+            $fim .= "\n\nFoto: " . trim((string) $versao['foto_credito']);
+        }
         if (trim((string) $portal['assinatura_legenda']) !== '') {
             $fim .= "\n\n" . trim((string) $portal['assinatura_legenda']);
         }

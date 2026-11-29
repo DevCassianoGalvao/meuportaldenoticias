@@ -1,12 +1,22 @@
 # Fotos
 
-O painel nunca cria imagens com IA. As fotos vêm da fonte, da busca na internet ou do seu computador.
+O painel nunca cria imagens com IA. A ordem é: primeiro as fotos da própria matéria, depois uma foto ilustrativa do Pixabay (se estiver ligado) e, a qualquer momento, uma foto do seu computador.
 
 ## Fotos da fonte
 
-Na coleta, o painel guarda até 6 fotos de cada matéria. Ele descarta fotos pequenas (menos de 500 pixels de largura), repetidas e muito compridas, que costumam ser logos e faixas.
+Na coleta e no "Colar link", o painel guarda até 6 fotos de cada matéria, inclusive as que estão no meio do texto, com o crédito do fotógrafo quando o site informa ("Foto: Fulano", "Divulgação/Prefeitura"). Sem crédito no site, ele usa "Reprodução/nome do site". Ele descarta fotos pequenas (menos de 500 pixels de largura), repetidas e muito compridas, que costumam ser logos e faixas.
 
 Ao gerar as versões, as fotos são divididas entre os portais. Com 3 fotos e 10 portais, cada foto vai para 3 ou 4 portais. Com uma foto só, todos usam a mesma.
+
+## Crédito da foto
+
+Cada versão tem o campo **"Crédito da foto"** na gaveta, logo abaixo da foto. Ele aparece como "Foto: …" embaixo da foto no site e numa linha no fim da legenda do Instagram e do Facebook. Corrija ou complete quando precisar. Em branco, nada é creditado.
+
+## Foto ilustrativa automática (Pixabay)
+
+Se a matéria não tiver foto que sirva, o painel busca uma **foto ilustrativa no Pixabay** ao gerar as versões, com os termos que a IA sugere (por exemplo, "teste de HIV"). O Pixabay é gratuito e as fotos têm licença livre. O crédito sai como "Autor/Pixabay (imagem ilustrativa)".
+
+Para ligar: crie uma conta grátis em pixabay.com, copie a chave em pixabay.com/api/docs e cole em [Ajustes › IA](tela:ajustes#ia), no fim da página, escolhendo **Pixabay** como provedor.
 
 ## Enquadramento
 
@@ -20,7 +30,7 @@ Na gaveta de edição, **arraste a foto** no card para escolher a parte que apar
 
 > Dica: confira se você pode usar a foto. Prefira fotos de órgãos públicos, assessorias e bancos de imagens livres.
 
-A busca é **opcional**. Para ela funcionar, é preciso uma chave do Brave Search em [Ajustes › IA](tela:ajustes#ia), no fim da página, e esse serviço pode ser cobrado. Sem a chave, o painel usa as fotos da matéria (quando você usa "Colar link" ou as fontes) e as que você enviar do computador, sem custo.
+A busca é **opcional** e usa o provedor escolhido em [Ajustes › IA](tela:ajustes#ia): o **Pixabay** é grátis; o Brave Search é pago e traz fotos da internet, que têm dono. Sem provedor, o botão não aparece e o painel usa as fotos da matéria e as que você enviar.
 
 ## Enviar do computador
 
