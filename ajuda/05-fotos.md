@@ -8,6 +8,14 @@ Na coleta e no "Colar link", o painel guarda até 6 fotos de cada matéria, incl
 
 Ao gerar as versões, as fotos são divididas entre os portais. Com 3 fotos e 10 portais, cada foto vai para 3 ou 4 portais. Com uma foto só, todos usam a mesma.
 
+## Escolher e remover fotos da pauta
+
+Embaixo de cada foto, na faixa **Fotos** da pauta:
+- **Usar em todas:** coloca essa foto em todas as versões que ainda não foram agendadas.
+- **Remover:** tira a foto da pauta. Clique duas vezes para confirmar. As versões que usavam essa foto passam para outra. Se uma versão já agendada usa a foto, troque a foto dela na gaveta antes.
+
+Para escolher a foto de um portal só, abra a versão e clique na foto em **Foto desta versão**.
+
 ## Crédito da foto
 
 Cada versão tem o campo **"Crédito da foto"** na gaveta, logo abaixo da foto. Ele aparece como "Foto: …" embaixo da foto no site e numa linha no fim da legenda do Instagram e do Facebook. Corrija ou complete quando precisar. Em branco, nada é creditado.

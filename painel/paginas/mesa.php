@@ -271,7 +271,12 @@ $statusVersao = ['rascunho' => ['Rascunho', ''], 'aprovada' => ['Aprovada', 'lap
             <?php if ($fotos): ?>
                 <ul class="fotos__lista">
                     <?php foreach ($fotos as $f): ?>
-                        <li class="fotos__item"><img src="<?= e(url_upload($f['local'])) ?>" alt="<?= e($f['legenda'] ?? '') ?>" loading="lazy"><span><?= e(['busca' => 'Busca', 'upload' => 'Enviada'][$f['origem'] ?? ''] ?? 'Fonte') ?></span></li>
+                        <li class="fotos__item">
+                            <img src="<?= e(url_upload($f['local'])) ?>" alt="<?= e($f['legenda'] ?? '') ?>" loading="lazy">
+                            <span><?= e(['busca' => 'Busca', 'upload' => 'Enviada'][$f['origem'] ?? ''] ?? 'Fonte') ?></span>
+                            <?php if ($versoes): ?><button class="link-botao" type="button" data-foto-todas="<?= e($f['local']) ?>">Usar em todas</button><?php endif; ?>
+                            <button class="link-botao link-botao--perigo" type="button" data-foto-remover="<?= e($f['local']) ?>">Remover</button>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>

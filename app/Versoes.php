@@ -360,6 +360,80 @@ final class Versoes
         throw new RuntimeException('Essa foto não faz parte da pauta.');
     }
 
+    /** Versões em que ainda dá para trocar a foto sem refazer cards já agendados. */
+    private const SEM_AGENDA = ['rascunho', 'aprovada', 'erro'];
+
+    /**
+     * "Usar em todas": põe a mesma foto em todas as versões da pauta que ainda não foram agendadas.
+     * @return array{trocadas:int, agendadas:int}
+     */
+    public static function usarFotoEmTodas(int $pautaId, string $local): array
+    {
+        $trocadas = 0;
+        $agendadas = 0;
+        foreach (Db::all('SELECT id, status FROM versoes WHERE pauta_id = ?', [$pautaId]) as $v) {
+            if (in_array($v['status'], self::SEM_AGENDA, true)) {
+                self::usarFoto((int) $v['id'], $local);
+                $trocadas++;
+            } elseif ($v['status'] === 'agendada') {
+                $agendadas++;
+            }
+        }
+        return ['trocadas' => $trocadas, 'agendadas' => $agendadas];
+    }
+
+    /**
+     * Tira uma foto da lista da pauta. As versões não agendadas que usavam essa foto passam para a primeira foto
+     * que sobrar (ou ficam sem foto). Recusa se uma versão agendada ou publicada usa a foto: o card dela já existe.
+     * O arquivo só é apagado quando nenhuma versão aponta para ele.
+     * @return int versões que trocaram de foto
+     */
+    public static function removerFotoDaPauta(int $pautaId, string $local): int
+    {
+        $imagens = json_decode((string) Db::val('SELECT imagens FROM pautas WHERE id = ?', [$pautaId]), true) ?: [];
+        $restantes = array_values(array_filter($imagens, fn($i) => ($i['local'] ?? null) !== $local));
+        if (count($restantes) === count($imagens)) {
+            throw new RuntimeException('Essa foto não faz parte da pauta.');
+        }
+        $usando = Db::all('SELECT id, status FROM versoes WHERE pauta_id = ? AND foto_local = ?', [$pautaId, $local]);
+        foreach ($usando as $v) {
+            if (!in_array($v['status'], self::SEM_AGENDA, true) && $v['status'] !== 'descartada') {
+                throw new RuntimeException('Uma versão já agendada ou publicada usa esta foto. Troque a foto dessa versão antes de remover.');
+            }
+        }
+        $substituta = null;
+        foreach ($restantes as $r) {
+            if (!empty($r['local'])) {
+                $substituta = $r;
+                break;
+            }
+        }
+        $trocadas = 0;
+        Db::transacao(function () use ($pautaId, $restantes, $usando, $substituta, &$trocadas) {
+            Db::update('pautas', ['imagens' => $restantes ? json_encode($restantes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null, 'atualizado_em' => agora()], 'id = ?', [$pautaId]);
+            foreach ($usando as $v) {
+                if ($v['status'] === 'descartada') {
+                    continue;
+                }
+                if ($substituta) {
+                    self::usarFoto((int) $v['id'], $substituta['local']);
+                } else {
+                    Db::update('versoes', ['foto_local' => null, 'foto_origem_url' => null, 'foto_origem_tipo' => null, 'foto_credito' => null,
+                        'card_feed' => null, 'card_story' => null, 'atualizado_em' => agora()], 'id = ?', [(int) $v['id']]);
+                }
+                $trocadas++;
+            }
+        });
+        if (!Db::val('SELECT 1 FROM versoes WHERE foto_local = ?', [$local])) {
+            $arq = PASTA_UPLOADS . '/' . $local;
+            if (str_starts_with($local, 'pautas/' . $pautaId . '/') && is_file($arq)) {
+                @unlink($arq);
+            }
+        }
+        registrar_log('info', 'mesa', 'Pauta ' . $pautaId . ': foto removida (' . $local . ').');
+        return $trocadas;
+    }
+
     /** Acrescenta uma foto à lista da pauta (busca ou envio) e devolve o item. */
     public static function acrescentarFotoNaPauta(int $pautaId, array $item): array
     {

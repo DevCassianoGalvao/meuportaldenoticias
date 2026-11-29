@@ -74,6 +74,8 @@ Ordem de preferência para cada versão:
 4. Se a pauta não tiver foto, ou se a IA sugerir `termos_busca_imagem` (show, banda, local conhecido), a Mesa mostra o botão "Buscar fotos" com esses termos já preenchidos. Os resultados aparecem como opções, com a origem visível, e **só são baixados quando o dono escolhe um**.
 5. O dono também pode enviar uma foto do computador.
 
+**Fotos da pauta:** cada foto da faixa "Fotos" tem **Usar em todas** (põe a foto em todas as versões não agendadas) e **Remover** (pede um segundo clique). Ao remover, as versões não agendadas que usavam a foto passam para a primeira que sobrar, ou ficam sem foto; se uma versão agendada ou publicada usa a foto, a remoção é recusada. O arquivo só é apagado quando nenhuma versão aponta para ele.
+
 **Crédito:** cada foto da pauta guarda um `credito`, que vai para `versoes.foto_credito` quando a foto entra na versão. O dono edita na gaveta ("Crédito da foto"). O crédito aparece como "Foto: …" no site e numa linha no fim da legenda das redes.
 
 O sistema nunca gera imagem com IA.

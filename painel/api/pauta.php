@@ -68,6 +68,20 @@ try {
             Versoes::usarFoto($versaoId, post('local'));
             responder_json(['ok' => true, 'versao' => Versoes::paraTela(Versoes::obter($versaoId))]);
 
+        case 'usar_foto_em_todas':
+            pauta_ou_erro($pautaId);
+            $r = Versoes::usarFotoEmTodas($pautaId, post('local'));
+            $msg = $r['trocadas'] === 1 ? 'Foto colocada na versão.' : 'Foto colocada em ' . $r['trocadas'] . ' versões.';
+            if ($r['agendadas']) {
+                $msg .= ' As versões agendadas não mudaram: troque a foto de cada uma na gaveta.';
+            }
+            responder_json(['ok' => true, 'mensagem' => $msg]);
+
+        case 'remover_foto':
+            pauta_ou_erro($pautaId);
+            $n = Versoes::removerFotoDaPauta($pautaId, post('local'));
+            responder_json(['ok' => true, 'mensagem' => 'Foto removida.' . ($n ? ' As versões que usavam essa foto trocaram para outra.' : '')]);
+
         case 'enviar_foto':
             $pauta = pauta_ou_erro($pautaId);
             if (empty($_FILES['arquivo'])) {

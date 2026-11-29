@@ -503,6 +503,35 @@
         });
     });
 
+    // Fotos da pauta: "Usar em todas" e "Remover" (o segundo pede um clique de confirmação)
+    document.querySelectorAll('[data-foto-todas], [data-foto-remover]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var remover = b.hasAttribute('data-foto-remover');
+            if (remover && !b.dataset.confirmar) {
+                b.dataset.confirmar = '1';
+                b.textContent = 'Confirmar remoção';
+                setTimeout(function () { delete b.dataset.confirmar; b.textContent = 'Remover'; }, 4000);
+                return;
+            }
+            b.disabled = true;
+            api({ acao: remover ? 'remover_foto' : 'usar_foto_em_todas', pauta_id: D.pauta.id, local: remover ? b.dataset.fotoRemover : b.dataset.fotoTodas })
+                .then(function (r) {
+                    if (!r.ok) { b.disabled = false; mostrarAvisoGeral(r.erro); return; }
+                    try { sessionStorage.setItem('mesa-aviso', r.mensagem); } catch (e) { /* sem armazenamento: só recarrega */ }
+                    location.reload();
+                });
+        });
+    });
+    try {
+        var avisoGuardado = sessionStorage.getItem('mesa-aviso');
+        if (avisoGuardado && document.querySelector('[data-fotos-pauta]')) {
+            sessionStorage.removeItem('mesa-aviso');
+            var pAviso = el('p', 'aviso aviso--ok', avisoGuardado);
+            document.querySelector('[data-fotos-pauta]').appendChild(pAviso);
+            setTimeout(function () { pAviso.remove(); }, 8000);
+        }
+    } catch (e) { /* sem armazenamento */ }
+
     function mostrarAvisoGeral(texto) {
         var area = document.querySelector('[data-fotos-pauta]');
         var p = el('p', 'aviso aviso--erro', texto);
