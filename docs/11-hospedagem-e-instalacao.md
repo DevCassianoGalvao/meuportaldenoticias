@@ -55,7 +55,7 @@ cPanel › **Cron Jobs**. Troque `USUARIO` pelo seu usuário. O instalador mostr
 */10 * * * *  cd /home/USUARIO/rede && /usr/local/cpanel/3rdparty/bin/git pull --ff-only -q >/dev/null 2>&1
 ```
 
-A última linha atualiza o painel com o GitHub a cada 10 minutos. Na Napoleon, troque `/home/USUARIO/rede` por `/home/USUARIO/meuportaldenoticias.online`. Mudanças no banco (`database/migracoes/`) não entram sozinhas: o README avisa quando houver uma.
+A última linha atualiza o painel com o GitHub a cada 10 minutos. Na Napoleon, troque `/home/USUARIO/rede` por `/home/USUARIO/meuportaldenoticias.online`. Mudanças no banco (`database/migracoes/`) entram sozinhas: o painel aplica as que faltam no primeiro acesso depois da atualização (`app/Migracoes.php`).
 
 Para conferir: depois de alguns minutos, Monitorar › Saúde do sistema mostra "Rodando" em cada script.
 

@@ -39,6 +39,8 @@ A coluna "Modelo sugerido" diz onde vale usar o Claude Opus (partes com integra�
 - [x] `html-to-image` copiado em `vendor/` com a licença
 - [x] Aba Aparência: escolha de template com miniaturas ao vivo, cores, "sugerir cores do logo", aviso de contraste, tipografias, caixa alta, chamada, data, logos, prévia de feed e Story com título editável
 - [x] `api/enviar-card.php` com todas as validações
+- [x] Logo sem moldura (a etiqueta com o nome só aparece sem logo), botão "Remover logo", modelo de Story separado do feed e alinhamento do texto por portal (esquerda ou centro)
+- [x] Migrações do banco aplicadas sozinhas (`app/Migracoes.php`)
 - [x] Botão "Baixar em JPEG" na aba Aparência (testa a conversão sem precisar de pauta)
 - **Critério:** os JPEGs baixados saem com 1080×1350 e 1080×1920 exatos, com as fontes certas, no Chrome e no Edge, para os 5 templates com títulos de 30 e de 90 caracteres.
   - Verificado no Chrome (sem cabeça, via Playwright):
