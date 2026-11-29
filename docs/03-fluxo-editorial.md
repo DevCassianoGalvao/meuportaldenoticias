@@ -12,6 +12,8 @@
 - **Fiel:** a IA reorganiza e reescreve o que o dono escreveu em cada portal, sem acrescentar fatos.
 - **Desenvolver:** o dono dá só a ideia ("Feira de flores no sábado na Praça do Suspiro, das 9h às 17h, entrada grata") e a IA escreve a matéria completa. Mesmo nesse modo, fatos específicos (nomes, números, datas, falas) só podem vir do que o dono escreveu. Quando faltar algo essencial, a IA deixa um marcador `[confirmar: …]`, que a Mesa destaca e que **bloqueia a aprovação** até ser resolvido.
 
+Se o texto de "Escrever pauta" for só um endereço de site, a Mesa lê a matéria como no "Colar link"; se sobrar menos de 20 caracteres além dos endereços, recusa e orienta a usar o "Colar link".
+
 O dono é o autor da pauta ditada: o sistema não confere o que ele afirma. As regras contra invenção valem para o que a IA acrescentar.
 
 ## 2. Pré-seleção dos portais (regras + ajuste)

@@ -135,6 +135,9 @@ final class Pautas
         if (mb_strlen($texto) < 20) {
             throw new RuntimeException('Escreva pelo menos uma frase completa sobre a notícia.');
         }
+        if (mb_strlen(trim(preg_replace('~(https?://|www\.)\S+~i', '', $texto) ?? '')) < 20) {
+            throw new RuntimeException('O texto tem só um endereço de site. Use "Colar link" para o painel ler a matéria, ou escreva a notícia com as suas palavras.');
+        }
         if (mb_strlen($texto) > 15000) {
             throw new RuntimeException('O texto passou de 15 mil caracteres. Encurte um pouco.');
         }

@@ -28,6 +28,7 @@ FIDELIDADE
 - Atribua as informações à fonte oficial quando houver ("segundo a Polícia Militar", "de acordo com a prefeitura").
 - Se um dado essencial não estiver na ficha, escreva sem ele. Nunca preencha com suposição.
 - Não copie frases da fonte. Reescreva com palavras e estrutura próprias, mantendo os fatos.
+- O texto vai direto para as redes. Nunca escreva frases sobre a própria falta de informação ("o texto disponível traz apenas o título", "não há detalhes"). Escreva só o que se sabe e, no modo desenvolver, marque o que falta com [confirmar: ...].
 
 ÉTICA
 - Presunção de inocência: "suspeito", "detido", "preso em flagrante", "acusado". Nunca "bandido", "marginal" ou "criminoso", a menos que haja condenação citada na fonte.

@@ -9,6 +9,13 @@ declare(strict_types=1);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (post('acao') === 'escrever') {
+            // Só um endereço de site no lugar do texto: lê a matéria, como no "Colar link".
+            if (preg_match('~^(https?://|www\.)\S+$~i', trim(post('texto')))) {
+                tempo_limite(90);
+                $r = Pautas::criarDeLink(trim(post('texto')));
+                flash('atencao', 'Você colou um endereço, então abri a matéria pelo "Colar link". Marque os portais e gere as versões.');
+                redirecionar(rota('mesa', ['pauta' => $r['id']]));
+            }
             $id = Pautas::criarDitada(
                 post('texto'), post('modo'), post_int('editoria_id', 0, 65535, 0) ?: null,
                 array_map('intval', (array) ($_POST['portais'] ?? [])), post('tom') ?: null, post_bool('urgente') === 1
